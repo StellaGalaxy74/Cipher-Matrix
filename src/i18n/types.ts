@@ -1,0 +1,283 @@
+import type { LanguageCode } from '../types/investigation';
+
+export interface LearningTopic {
+  id: string;
+  title: string;
+  summary: string;
+  tips: string[];
+}
+
+export interface QuizQuestion {
+  question: string;
+  options: string[];
+  correctIndex: number;
+  explanation: string;
+}
+
+export interface TranslationDictionary {
+  meta: {
+    code: LanguageCode;
+    name: string;
+    nativeName: string;
+  };
+  brand: {
+    appTitle: string;
+    tagline: string;
+  };
+  nav: {
+    dashboard: string;
+    messageAnalyzer: string;
+    urlInvestigator: string;
+    emailDetector: string;
+    phoneUpiCheck: string;
+    cyberGuard: string;
+    history: string;
+    indiaReporting: string;
+    learningCenter: string;
+    settings: string;
+    about: string;
+  };
+  common: {
+    startInvestigation: string;
+    analyze: string;
+    analyzing: string;
+    clear: string;
+    loadSample: string;
+    copyReport: string;
+    copied: string;
+    exportJson: string;
+    exportPdf: string;
+    delete: string;
+    clearAll: string;
+    searchPlaceholder: string;
+    filterAll: string;
+    noData: string;
+    errorGeneric: string;
+    viewReport: string;
+    riskScore: string;
+    confidence: string;
+    limitations: string;
+    heuristicDisclaimer: string;
+    scoreFactors: string;
+    detectedLanguage: string;
+    reportLanguage: string;
+    on: string;
+    off: string;
+    close: string;
+    scamCategory: string;
+    riskClassification: string;
+  };
+  riskLevels: {
+    low: string;
+    moderate: string;
+    suspicious: string;
+    high: string;
+    critical: string;
+  };
+  categories: Record<string, string>;
+  dashboard: {
+    title: string;
+    subtitle: string;
+    totalInvestigations: string;
+    safeItems: string;
+    suspiciousItems: string;
+    highRiskItems: string;
+    riskDistribution: string;
+    categoryBreakdown: string;
+    recentInvestigations: string;
+    latestRecommendations: string;
+    emptyHistoryTitle: string;
+    emptyHistoryDesc: string;
+    recommendations: string[];
+  };
+  messageAnalyzer: {
+    title: string;
+    subtitle: string;
+    inputLabel: string;
+    inputPlaceholder: string;
+    samplesLabel: string;
+    sampleLabels: {
+      englishScam: string;
+      kannadaScam: string;
+      hindiScam: string;
+      tamilScam: string;
+      teluguScam: string;
+      safeNotice: string;
+    };
+  };
+  urlInvestigator: {
+    title: string;
+    subtitle: string;
+    urlLabel: string;
+    urlPlaceholder: string;
+    httpsNotice: string;
+    domainDetails: string;
+    securityObservations: string;
+    threatIntelTitle: string;
+    protocol: string;
+    hostname: string;
+    tld: string;
+    httpsStatus: string;
+    ipBased: string;
+    shortener: string;
+    lookalike: string;
+    samplesLabel: string;
+    samplePhishing: string;
+    sampleIp: string;
+    sampleSafe: string;
+  };
+  emailDetector: {
+    title: string;
+    subtitle: string;
+    senderLabel: string;
+    senderPlaceholder: string;
+    subjectLabel: string;
+    subjectPlaceholder: string;
+    bodyLabel: string;
+    bodyPlaceholder: string;
+    linksLabel: string;
+    linksPlaceholder: string;
+    samplePhishing: string;
+    sampleSafe: string;
+  };
+  phoneUpi: {
+    title: string;
+    subtitle: string;
+    inputLabel: string;
+    inputPlaceholder: string;
+    contextLabel: string;
+    contextPlaceholder: string;
+    formatStatus: string;
+    entityKind: string;
+    patternNotice: string;
+    sampleUpiScam: string;
+    sampleFakeSupport: string;
+    sampleSafe: string;
+  };
+  report: {
+    reportTitle: string;
+    investigationId: string;
+    dateTime: string;
+    suspiciousPhrases: string;
+    warningSigns: string;
+    explanation: string;
+    evidence: string;
+    recommendedActions: string;
+    limitationsTitle: string;
+    heuristicNote: string;
+    aiActive: string;
+    aiFallback: string;
+    noSuspiciousPhrases: string;
+  };
+  cyberGuard: {
+    title: string;
+    subtitle: string;
+    placeholder: string;
+    send: string;
+    clearChat: string;
+    safetyBanner: string;
+    initialGreeting: string;
+    quickPrompts: string[];
+  };
+  history: {
+    title: string;
+    subtitle: string;
+    searchPlaceholder: string;
+    filterByType: string;
+    filterByRisk: string;
+    typeAll: string;
+    typeMessage: string;
+    typeUrl: string;
+    typeEmail: string;
+    typePhoneUpi: string;
+    exportAllJson: string;
+    clearConfirm: string;
+    emptyTitle: string;
+    emptyDesc: string;
+    privacyNote: string;
+  };
+  indiaReporting: {
+    title: string;
+    subtitle: string;
+    helplineTitle: string;
+    helplineDesc: string;
+    portalTitle: string;
+    portalDesc: string;
+    openPortal: string;
+    disclaimer: string;
+    stepsTitle: string;
+    steps: Array<{ title: string; desc: string }>;
+    evidenceTitle: string;
+    evidenceItems: string[];
+    emergencyTitle: string;
+    emergencyItems: string[];
+  };
+  learning: {
+    title: string;
+    subtitle: string;
+    guidesTab: string;
+    quizTab: string;
+    topics: LearningTopic[];
+    quizTitle: string;
+    quizSubtitle: string;
+    questionLabel: string;
+    ofLabel: string;
+    nextQuestion: string;
+    finishQuiz: string;
+    retryQuiz: string;
+    scoreLabel: string;
+    quizSummaryPass: string;
+    quizSummaryReview: string;
+    questions: QuizQuestion[];
+  };
+  settings: {
+    title: string;
+    subtitle: string;
+    languageSection: string;
+    uiLanguage: string;
+    autoDetectInput: string;
+    followAppLanguage: string;
+    reportLanguage: string;
+    visualSection: string;
+    themeLabel: string;
+    darkTheme: string;
+    lightTheme: string;
+    binaryRainLabel: string;
+    rainSpeedLabel: string;
+    speedSlow: string;
+    speedNormal: string;
+    speedFast: string;
+    rainIntensityLabel: string;
+    intensityLow: string;
+    intensityMedium: string;
+    intensityHigh: string;
+    glowEffectLabel: string;
+    reducedMotionLabel: string;
+    privacySection: string;
+    saveHistoryLabel: string;
+    maskPreviewLabel: string;
+    notificationsLabel: string;
+    resetDefaults: string;
+    savedToast: string;
+  };
+  about: {
+    title: string;
+    subtitle: string;
+    projectTitleLabel: string;
+    projectTitleValue: string;
+    domainLabel: string;
+    domainValue: string;
+    problemTitle: string;
+    problemBody: string;
+    solutionTitle: string;
+    solutionBody: string;
+    objectivesTitle: string;
+    objectives: string[];
+    outcomeTitle: string;
+    outcomeBody: string;
+    privacyTitle: string;
+    privacyPoints: string[];
+    helpTitle: string;
+    helpPoints: string[];
+  };
+}
