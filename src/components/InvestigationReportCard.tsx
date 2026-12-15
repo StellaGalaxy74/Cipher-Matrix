@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   AlertTriangle,
   Check,
@@ -11,14 +12,20 @@ import {
   ShieldCheck,
   ShieldX,
 } from 'lucide-react';
-import type { TranslationDictionary } from '../i18n/types';
-import { translateCategory, translateRiskLevel } from '../i18n';
+import {
+  formatLocalizedDate,
+  translateCategory,
+  translateConfidence,
+  translateEntityKind,
+  translateQrContentType,
+  translateRiskLevel,
+  translateSourceMethod,
+} from '../i18n';
 import type { InvestigationReport, RiskClassification } from '../types/investigation';
 import { downloadJson, downloadPdfReport, formatReportAsText } from '../utils/reportExport';
 
 interface InvestigationReportCardProps {
   report: InvestigationReport;
-  t: TranslationDictionary;
   onNotify?: (msg: string) => void;
 }
 
@@ -29,6 +36,7 @@ export function getRiskStyle(classification: RiskClassification) {
         textClass: 'text-sky-700 dark:text-[#00E5FF]',
         barClass: 'bg-[#00E5FF]',
         borderClass: 'border-[#00E5FF]/35',
+        badgeClass: 'border-[#00E5FF]/45 bg-[#00E5FF]/10 text-sky-700 dark:text-[#00E5FF]',
         Icon: ShieldCheck,
       };
     case 'MODERATE RISK':
@@ -36,6 +44,7 @@ export function getRiskStyle(classification: RiskClassification) {
         textClass: 'text-blue-700 dark:text-[#00BFFF]',
         barClass: 'bg-[#00BFFF]',
         borderClass: 'border-[#00BFFF]/35',
+        badgeClass: 'border-[#00BFFF]/45 bg-[#00BFFF]/10 text-blue-700 dark:text-[#00BFFF]',
         Icon: Info,
       };
     case 'SUSPICIOUS':
@@ -43,6 +52,7 @@ export function getRiskStyle(classification: RiskClassification) {
         textClass: 'text-amber-700 dark:text-amber-400',
         barClass: 'bg-amber-500',
         borderClass: 'border-amber-500/30',
+        badgeClass: 'border-amber-500/40 bg-amber-500/10 text-amber-700 dark:text-amber-300',
         Icon: AlertTriangle,
       };
     case 'HIGH RISK':
@@ -50,6 +60,7 @@ export function getRiskStyle(classification: RiskClassification) {
         textClass: 'text-orange-700 dark:text-orange-400',
         barClass: 'bg-orange-500',
         borderClass: 'border-orange-500/30',
+        badgeClass: 'border-orange-500/40 bg-orange-500/10 text-orange-700 dark:text-orange-300',
         Icon: ShieldAlert,
       };
     case 'CRITICAL':
@@ -57,46 +68,56 @@ export function getRiskStyle(classification: RiskClassification) {
         textClass: 'text-rose-700 dark:text-rose-400',
         barClass: 'bg-rose-500',
         borderClass: 'border-rose-500/30',
+        badgeClass: 'border-rose-500/40 bg-rose-500/10 text-rose-700 dark:text-rose-300',
         Icon: ShieldX,
       };
   }
 }
 
-export function InvestigationReportCard({
-  report,
-  t,
-  onNotify,
-}: InvestigationReportCardProps) {
+export function InvestigationReportCard({ report, onNotify }: InvestigationReportCardProps) {
+  const { t, i18n } = useTranslation();
   const [copied, setCopied] = useState(false);
+  const [copiedDecoded, setCopiedDecoded] = useState(false);
   const style = getRiskStyle(report.riskClassification);
   const RiskIcon = style.Icon;
 
+  const handleCopyDecoded = async (text: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopiedDecoded(true);
+      onNotify?.(t('qrInvestigator.copiedDecoded'));
+      setTimeout(() => setCopiedDecoded(false), 2000);
+    } catch {
+      onNotify?.(t('common.errorGeneric'));
+    }
+  };
+
   const handleCopy = async () => {
     try {
-      await navigator.clipboard.writeText(formatReportAsText(report, t));
+      await navigator.clipboard.writeText(formatReportAsText(report, t, i18n.language));
       setCopied(true);
-      onNotify?.(t.common.copied);
+      onNotify?.(t('common.copied'));
       setTimeout(() => setCopied(false), 2000);
     } catch {
-      onNotify?.(t.common.errorGeneric);
+      onNotify?.(t('common.errorGeneric'));
     }
   };
 
   return (
-    <section className="rounded-xl border border-slate-200 dark:border-[#164A70] bg-white/95 dark:bg-[#0A1930]/90 backdrop-blur-md p-6 space-y-6 shadow-[0_0_24px_rgba(0,191,255,0.08)]">
+    <section className="rounded-xl border border-slate-200 dark:border-[#164A70] bg-white/92 dark:bg-[#0A1930]/78 backdrop-blur-md p-6 space-y-6 shadow-[0_0_24px_rgba(0,191,255,0.08)]">
       {/* Header & Actions */}
       <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 pb-5 border-b border-slate-200 dark:border-[#164A70]/70">
         <div className="space-y-1.5">
           <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-[#9CB8D0] font-mono tabular-nums">
             <span>{report.id}</span>
             <span aria-hidden="true">·</span>
-            <span>{new Date(report.timestamp).toLocaleString()}</span>
+            <span>{formatLocalizedDate(report.timestamp, i18n.language)}</span>
             <span aria-hidden="true">·</span>
             <span>{report.detectedLanguage}</span>
           </div>
-          <h3 className="text-xl font-bold cyber-heading">{t.report.reportTitle}</h3>
+          <h3 className="text-xl font-bold cyber-heading">{t('report.reportTitle')}</h3>
           <p className="text-xs text-slate-600 dark:text-[#9CB8D0]">
-            {report.aiAnalysisAvailable ? t.report.aiActive : t.report.aiFallback}
+            {report.aiAnalysisAvailable ? t('report.aiActive') : t('report.aiFallback')}
           </p>
         </div>
 
@@ -111,23 +132,23 @@ export function InvestigationReportCard({
             ) : (
               <Copy className="w-3.5 h-3.5" />
             )}
-            {copied ? t.common.copied : t.common.copyReport}
+            {copied ? t('common.copied') : t('common.copyReport')}
           </button>
           <button
             type="button"
-            onClick={() => downloadJson(report, `${report.id}-report.json`)}
+            onClick={() => downloadJson(report, `${report.id}-report.json`, report.reportLanguage)}
             className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-medium rounded-lg border border-slate-300 dark:border-[#164A70] text-slate-700 dark:text-white hover:border-[#00BFFF] hover:bg-slate-100 dark:hover:bg-[#071B35] transition-colors whitespace-nowrap"
           >
             <FileJson className="w-3.5 h-3.5" />
-            {t.common.exportJson}
+            {t('common.exportJson')}
           </button>
           <button
             type="button"
-            onClick={() => downloadPdfReport(report, t)}
+            onClick={() => downloadPdfReport(report, t, i18n.language)}
             className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-semibold rounded-lg bg-[#1677FF] hover:bg-[#0095E8] text-white transition-all shadow-[0_0_14px_rgba(0,191,255,0.28)] whitespace-nowrap"
           >
             <FileDown className="w-3.5 h-3.5" />
-            {t.common.exportPdf}
+            {t('common.exportPdf')}
           </button>
         </div>
       </div>
@@ -142,7 +163,7 @@ export function InvestigationReportCard({
       {/* Primary Metrics Strip */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4 pb-5 border-b border-slate-200 dark:border-[#164A70]/70">
         <div className="space-y-2">
-          <div className="text-xs text-slate-500 dark:text-[#9CB8D0]">{t.common.riskScore}</div>
+          <div className="text-xs text-slate-500 dark:text-[#9CB8D0]">{t('common.riskScore')}</div>
           <div className="flex items-baseline gap-2">
             <span className={`text-3xl font-bold font-mono tabular-nums ${style.textClass}`}>
               {report.riskScore}
@@ -159,32 +180,30 @@ export function InvestigationReportCard({
 
         <div className="space-y-1.5">
           <div className="text-xs text-slate-500 dark:text-[#9CB8D0]">
-            {t.common.riskClassification}
+            {t('common.riskClassification')}
           </div>
           <div className={`flex items-center gap-2 text-base font-bold ${style.textClass}`}>
             <RiskIcon className="w-5 h-5 shrink-0" />
             <span>{translateRiskLevel(t, report.riskClassification)}</span>
           </div>
-          <div className="text-xs text-slate-500 dark:text-[#9CB8D0]">
-            {report.riskClassification}
-          </div>
         </div>
 
         <div className="space-y-1.5">
-          <div className="text-xs text-slate-500 dark:text-[#9CB8D0]">{t.common.scamCategory}</div>
+          <div className="text-xs text-slate-500 dark:text-[#9CB8D0]">
+            {t('common.scamCategory')}
+          </div>
           <div className="text-base font-semibold text-slate-900 dark:text-white">
             {translateCategory(t, report.scamCategory)}
           </div>
-          <div className="text-xs text-slate-500 dark:text-[#9CB8D0]">{report.scamCategory}</div>
         </div>
 
         <div className="space-y-1.5">
-          <div className="text-xs text-slate-500 dark:text-[#9CB8D0]">{t.common.confidence}</div>
+          <div className="text-xs text-slate-500 dark:text-[#9CB8D0]">{t('common.confidence')}</div>
           <div className="text-base font-semibold text-slate-900 dark:text-white">
-            {report.confidenceLevel}
+            {translateConfidence(t, report.confidenceLevel)}
           </div>
           <div className="text-xs text-slate-500 dark:text-[#9CB8D0]">
-            {t.common.detectedLanguage}: {report.detectedLanguage}
+            {t('common.detectedLanguage')}: {report.detectedLanguage}
           </div>
         </div>
       </div>
@@ -192,7 +211,7 @@ export function InvestigationReportCard({
       {/* Detailed Assessment */}
       <div className="space-y-2">
         <h4 className="text-sm font-semibold text-sky-700 dark:text-[#00BFFF]">
-          {t.report.explanation}
+          {t('report.explanation')}
         </h4>
         <p className="text-sm leading-relaxed text-slate-700 dark:text-white/90">
           {report.explanation}
@@ -203,49 +222,55 @@ export function InvestigationReportCard({
       {report.urlDetails && (
         <div className="space-y-4 pt-4 border-t border-slate-200 dark:border-[#164A70]/70">
           <h4 className="text-sm font-semibold text-sky-700 dark:text-[#00E5FF]">
-            {t.urlInvestigator.domainDetails}
+            {t('urlInvestigator.domainDetails')}
           </h4>
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4 text-xs">
             <div>
-              <div className="text-slate-500 dark:text-[#9CB8D0]">{t.urlInvestigator.protocol}</div>
+              <div className="text-slate-500 dark:text-[#9CB8D0]">
+                {t('urlInvestigator.protocol')}
+              </div>
               <div className="mt-1 font-mono font-semibold text-slate-900 dark:text-white">
                 {report.urlDetails.protocol.toUpperCase()}
               </div>
             </div>
             <div>
-              <div className="text-slate-500 dark:text-[#9CB8D0]">{t.urlInvestigator.hostname}</div>
+              <div className="text-slate-500 dark:text-[#9CB8D0]">
+                {t('urlInvestigator.hostname')}
+              </div>
               <div className="mt-1 font-mono font-semibold text-slate-900 dark:text-white break-all">
                 {report.urlDetails.hostname || '—'}
               </div>
             </div>
             <div>
-              <div className="text-slate-500 dark:text-[#9CB8D0]">{t.urlInvestigator.tld}</div>
+              <div className="text-slate-500 dark:text-[#9CB8D0]">{t('urlInvestigator.tld')}</div>
               <div className="mt-1 font-mono font-semibold text-slate-900 dark:text-white">
                 {report.urlDetails.tld ? `.${report.urlDetails.tld}` : '—'}
               </div>
             </div>
             <div>
               <div className="text-slate-500 dark:text-[#9CB8D0]">
-                {t.urlInvestigator.httpsStatus}
+                {t('urlInvestigator.httpsStatus')}
               </div>
               <div className="mt-1 font-semibold text-slate-900 dark:text-white">
-                {report.urlDetails.isHttps ? 'Yes (HTTPS)' : 'No (HTTP)'}
+                {report.urlDetails.isHttps
+                  ? t('urlInvestigator.yesHttps')
+                  : t('urlInvestigator.noHttp')}
               </div>
             </div>
             <div>
               <div className="text-slate-500 dark:text-[#9CB8D0]">
-                {t.urlInvestigator.shortener}
+                {t('urlInvestigator.shortener')}
               </div>
               <div className="mt-1 font-semibold text-slate-900 dark:text-white">
-                {report.urlDetails.isShortener ? 'Yes' : 'No'}
+                {report.urlDetails.isShortener ? t('common.yes') : t('common.no')}
               </div>
             </div>
             <div>
               <div className="text-slate-500 dark:text-[#9CB8D0]">
-                {t.urlInvestigator.lookalike}
+                {t('urlInvestigator.lookalike')}
               </div>
               <div className="mt-1 font-semibold text-slate-900 dark:text-white">
-                {report.urlDetails.lookalikeTarget || 'None detected'}
+                {report.urlDetails.lookalikeTarget || t('common.noneDetected')}
               </div>
             </div>
           </div>
@@ -257,14 +282,16 @@ export function InvestigationReportCard({
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
             <div className="p-3 rounded-lg border border-slate-200 dark:border-[#164A70] bg-white/50 dark:bg-[#030914]/60">
               <div className="font-semibold text-slate-800 dark:text-white">
-                Google Safe Browsing
+                {t('urlInvestigator.googleSafeBrowsing')}
               </div>
               <p className="mt-1 text-slate-600 dark:text-[#9CB8D0]">
                 {report.urlDetails.threatIntel.googleSafeBrowsing.note}
               </p>
             </div>
             <div className="p-3 rounded-lg border border-slate-200 dark:border-[#164A70] bg-white/50 dark:bg-[#030914]/60">
-              <div className="font-semibold text-slate-800 dark:text-white">VirusTotal</div>
+              <div className="font-semibold text-slate-800 dark:text-white">
+                {t('urlInvestigator.virusTotal')}
+              </div>
               <p className="mt-1 text-slate-600 dark:text-[#9CB8D0]">
                 {report.urlDetails.threatIntel.virusTotal.note}
               </p>
@@ -278,65 +305,254 @@ export function InvestigationReportCard({
         <div className="space-y-3 pt-4 border-t border-slate-200 dark:border-[#164A70]/70 text-xs">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
-              <div className="text-slate-500 dark:text-[#9CB8D0]">{t.emailDetector.senderLabel}</div>
+              <div className="text-slate-500 dark:text-[#9CB8D0]">
+                {t('emailDetector.senderLabel')}
+              </div>
               <div className="mt-1 font-mono text-slate-900 dark:text-white break-all">
                 {report.emailDetails.senderEmail || '—'}
               </div>
             </div>
             <div>
-              <div className="text-slate-500 dark:text-[#9CB8D0]">Sender Domain</div>
+              <div className="text-slate-500 dark:text-[#9CB8D0]">
+                {t('emailDetector.senderDomain')}
+              </div>
               <div className="mt-1 font-mono text-slate-900 dark:text-white">
                 {report.emailDetails.senderDomain}
-                {report.emailDetails.isFreeWebmail ? ' (Free Webmail)' : ''}
+                {report.emailDetails.isFreeWebmail
+                  ? ` (${t('emailDetector.freeWebmailNote')})`
+                  : ''}
               </div>
             </div>
             <div>
-              <div className="text-slate-500 dark:text-[#9CB8D0]">Brand Reference</div>
+              <div className="text-slate-500 dark:text-[#9CB8D0]">
+                {t('emailDetector.brandReference')}
+              </div>
               <div className="mt-1 font-semibold text-slate-900 dark:text-white">
-                {report.emailDetails.suspectedBrandImpersonation || 'None detected'}
+                {report.emailDetails.suspectedBrandImpersonation || t('common.noneDetected')}
               </div>
             </div>
           </div>
         </div>
       )}
 
-      {/* Phone/UPI Details */}
-      {report.phoneUpiDetails && (
+      {/* Phone Details */}
+      {report.phoneDetails && (
         <div className="space-y-2 pt-4 border-t border-slate-200 dark:border-[#164A70]/70 text-xs">
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <div className="text-slate-500 dark:text-[#9CB8D0]">{t.phoneUpi.entityKind}</div>
-              <div className="mt-1 font-semibold uppercase text-slate-900 dark:text-white">
-                {report.phoneUpiDetails.entityKind}
+              <div className="text-slate-500 dark:text-[#9CB8D0]">
+                {t('phoneInvestigator.entityKind')}
               </div>
-            </div>
-            <div>
-              <div className="text-slate-500 dark:text-[#9CB8D0]">{t.phoneUpi.formatStatus}</div>
               <div className="mt-1 font-semibold text-slate-900 dark:text-white">
-                {report.phoneUpiDetails.formatValid ? 'Valid Format' : 'Unusual / Unverified Format'}
+                {translateEntityKind(t, report.phoneDetails.entityKind)}
               </div>
             </div>
-            {report.phoneUpiDetails.pspProvider && (
+            <div>
+              <div className="text-slate-500 dark:text-[#9CB8D0]">
+                {t('phoneInvestigator.formatStatus')}
+              </div>
+              <div className="mt-1 font-semibold text-slate-900 dark:text-white">
+                {report.phoneDetails.formatValid
+                  ? t('phoneInvestigator.validFormat')
+                  : t('phoneInvestigator.invalidFormat')}
+              </div>
+            </div>
+          </div>
+          <p className="text-slate-500 dark:text-[#9CB8D0]">{report.phoneDetails.patternNotice}</p>
+        </div>
+      )}
+
+      {/* QR Code Details (Strictly Non-Executable Plain Text) */}
+      {report.qrDetails && (
+        <div className="space-y-4 pt-4 border-t border-slate-200 dark:border-[#164A70]/70 text-xs">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center gap-4">
               <div>
-                <div className="text-slate-500 dark:text-[#9CB8D0]">PSP Handle</div>
-                <div className="mt-1 font-mono text-slate-900 dark:text-white">
-                  @{report.phoneUpiDetails.pspProvider}
+                <span className="text-slate-500 dark:text-[#9CB8D0]">
+                  {t('qrInvestigator.detectedTypeLabel')}:{' '}
+                </span>
+                <span className="font-semibold text-sky-700 dark:text-[#00E5FF]">
+                  {translateQrContentType(t, report.qrDetails.contentType)}
+                </span>
+              </div>
+              <div>
+                <span className="text-slate-500 dark:text-[#9CB8D0]">
+                  {t('qrInvestigator.sourceMethodLabel')}:{' '}
+                </span>
+                <span className="font-medium text-slate-900 dark:text-white">
+                  {translateSourceMethod(t, report.qrDetails.sourceMethod)}
+                </span>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => handleCopyDecoded(report.qrDetails!.decodedContent)}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 dark:border-[#164A70] hover:border-[#00BFFF] text-xs font-medium text-slate-700 dark:text-white transition-colors"
+            >
+              {copiedDecoded ? (
+                <Check className="w-3.5 h-3.5 text-[#00E5FF]" />
+              ) : (
+                <Copy className="w-3.5 h-3.5" />
+              )}
+              {copiedDecoded ? t('qrInvestigator.copiedDecoded') : t('qrInvestigator.copyDecoded')}
+            </button>
+          </div>
+
+          <div className="space-y-1.5">
+            <div className="font-semibold text-slate-700 dark:text-[#8BE8FF]">
+              {t('qrInvestigator.decodedContentLabel')}
+            </div>
+            <pre className="w-full overflow-x-auto whitespace-pre-wrap break-all font-mono text-xs text-slate-900 dark:text-white bg-slate-100 dark:bg-[#030914]/85 rounded-lg p-3 border border-slate-200 dark:border-[#164A70]">
+              {report.qrDetails.decodedContent}
+            </pre>
+          </div>
+
+          {report.qrDetails.paymentUri && (
+            <div className="rounded-lg border border-slate-200 dark:border-[#164A70] bg-slate-50/80 dark:bg-[#071B35]/60 p-3.5 space-y-2">
+              <div className="font-semibold text-slate-800 dark:text-[#8BE8FF]">
+                {t('qrInvestigator.paymentDetailsTitle')}
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                {report.qrDetails.paymentUri.payeeAddress && (
+                  <div>
+                    <div className="text-slate-500 dark:text-[#9CB8D0]">
+                      {t('qrInvestigator.payeeAddress')}
+                    </div>
+                    <div className="font-mono text-slate-900 dark:text-white break-all">
+                      {report.qrDetails.paymentUri.payeeAddress}
+                    </div>
+                  </div>
+                )}
+                {report.qrDetails.paymentUri.payeeName && (
+                  <div>
+                    <div className="text-slate-500 dark:text-[#9CB8D0]">
+                      {t('qrInvestigator.payeeName')}
+                    </div>
+                    <div className="text-slate-900 dark:text-white">
+                      {report.qrDetails.paymentUri.payeeName}
+                    </div>
+                  </div>
+                )}
+                {report.qrDetails.paymentUri.amount && (
+                  <div>
+                    <div className="text-slate-500 dark:text-[#9CB8D0]">
+                      {t('qrInvestigator.amount')}
+                    </div>
+                    <div className="font-mono text-slate-900 dark:text-white">
+                      {report.qrDetails.paymentUri.currency || ''}{' '}
+                      {report.qrDetails.paymentUri.amount}
+                    </div>
+                  </div>
+                )}
+                {report.qrDetails.paymentUri.note && (
+                  <div>
+                    <div className="text-slate-500 dark:text-[#9CB8D0]">
+                      {t('qrInvestigator.note')}
+                    </div>
+                    <div className="text-slate-900 dark:text-white">
+                      {report.qrDetails.paymentUri.note}
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+
+          {report.qrDetails.wifiDetails && (
+            <div className="rounded-lg border border-slate-200 dark:border-[#164A70] bg-slate-50/80 dark:bg-[#071B35]/60 p-3.5 space-y-2">
+              <div className="font-semibold text-slate-800 dark:text-[#8BE8FF]">
+                {t('qrInvestigator.wifiDetailsTitle')}
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <div className="text-slate-500 dark:text-[#9CB8D0]">
+                    {t('qrInvestigator.wifiSsid')}
+                  </div>
+                  <div className="font-mono text-slate-900 dark:text-white">
+                    {report.qrDetails.wifiDetails.ssid || '—'}
+                  </div>
+                </div>
+                <div>
+                  <div className="text-slate-500 dark:text-[#9CB8D0]">
+                    {t('qrInvestigator.wifiEncryption')}
+                  </div>
+                  <div className="font-mono text-slate-900 dark:text-white">
+                    {report.qrDetails.wifiDetails.encryption || 'nopass'}
+                  </div>
                 </div>
               </div>
-            )}
-          </div>
-          <p className="text-slate-500 dark:text-[#9CB8D0]">{report.phoneUpiDetails.patternNotice}</p>
+            </div>
+          )}
+
+          {report.qrDetails.contactSummary && (
+            <div className="rounded-lg border border-slate-200 dark:border-[#164A70] bg-slate-50/80 dark:bg-[#071B35]/60 p-3.5 space-y-1">
+              <div className="font-semibold text-slate-800 dark:text-[#8BE8FF]">
+                {t('qrInvestigator.contactDetailsTitle')}
+              </div>
+              <p className="text-slate-700 dark:text-white">{report.qrDetails.contactSummary}</p>
+            </div>
+          )}
+
+          {report.qrDetails.urlDetails && (
+            <div className="rounded-lg border border-slate-200 dark:border-[#164A70] bg-slate-50/80 dark:bg-[#071B35]/60 p-3.5 space-y-3">
+              <div className="font-semibold text-slate-800 dark:text-[#00E5FF]">
+                {t('qrInvestigator.linkedUrlTitle')}
+              </div>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <div>
+                  <div className="text-slate-500 dark:text-[#9CB8D0]">
+                    {t('urlInvestigator.hostname')}
+                  </div>
+                  <div className="font-mono text-slate-900 dark:text-white break-all">
+                    {report.qrDetails.urlDetails.hostname || '—'}
+                  </div>
+                </div>
+                <div>
+                  <div className="text-slate-500 dark:text-[#9CB8D0]">
+                    {t('urlInvestigator.httpsStatus')}
+                  </div>
+                  <div className="text-slate-900 dark:text-white">
+                    {report.qrDetails.urlDetails.isHttps
+                      ? t('urlInvestigator.yesHttps')
+                      : t('urlInvestigator.noHttp')}
+                  </div>
+                </div>
+                <div>
+                  <div className="text-slate-500 dark:text-[#9CB8D0]">
+                    {t('urlInvestigator.shortener')}
+                  </div>
+                  <div className="text-slate-900 dark:text-white">
+                    {report.qrDetails.urlDetails.isShortener ? t('common.yes') : t('common.no')}
+                  </div>
+                </div>
+                <div>
+                  <div className="text-slate-500 dark:text-[#9CB8D0]">
+                    {t('urlInvestigator.lookalike')}
+                  </div>
+                  <div className="text-slate-900 dark:text-white">
+                    {report.qrDetails.urlDetails.lookalikeTarget || t('common.noneDetected')}
+                  </div>
+                </div>
+              </div>
+              <p className="text-slate-500 dark:text-[#9CB8D0]">
+                {report.qrDetails.urlDetails.httpsNote}
+              </p>
+            </div>
+          )}
+
+          <p className="text-slate-500 dark:text-[#9CB8D0]">{report.qrDetails.safetyNotice}</p>
         </div>
       )}
 
       {/* Suspicious Phrases */}
       <div className="space-y-3 pt-4 border-t border-slate-200 dark:border-[#164A70]/70">
         <h4 className="text-sm font-semibold text-sky-700 dark:text-[#00BFFF]">
-          {t.report.suspiciousPhrases}
+          {t('report.suspiciousPhrases')}
         </h4>
         {report.suspiciousPhrases.length === 0 ? (
           <p className="text-xs text-slate-500 dark:text-[#9CB8D0]">
-            {t.report.noSuspiciousPhrases}
+            {t('report.noSuspiciousPhrases')}
           </p>
         ) : (
           <div className="space-y-2.5">
@@ -359,7 +575,7 @@ export function InvestigationReportCard({
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 pt-4 border-t border-slate-200 dark:border-[#164A70]/70">
         <div className="space-y-2.5">
           <h4 className="text-sm font-semibold text-amber-700 dark:text-amber-400">
-            {t.report.warningSigns}
+            {t('report.warningSigns')}
           </h4>
           <ul className="space-y-2 text-xs text-slate-700 dark:text-[#9CB8D0]">
             {report.warningSigns.map((sign, i) => (
@@ -373,7 +589,7 @@ export function InvestigationReportCard({
 
         <div className="space-y-2.5">
           <h4 className="text-sm font-semibold text-sky-700 dark:text-[#00E5FF]">
-            {t.report.recommendedActions}
+            {t('report.recommendedActions')}
           </h4>
           <ul className="space-y-2 text-xs text-slate-700 dark:text-[#9CB8D0]">
             {report.recommendedActions.map((action, i) => (
@@ -390,7 +606,7 @@ export function InvestigationReportCard({
       {report.scoreFactors.length > 0 && (
         <div className="space-y-2.5 pt-4 border-t border-slate-200 dark:border-[#164A70]/70">
           <h4 className="text-sm font-semibold text-slate-900 dark:text-white">
-            {t.common.scoreFactors}
+            {t('common.scoreFactors')}
           </h4>
           <div className="divide-y divide-slate-200 dark:divide-[#164A70]/60 text-xs">
             {report.scoreFactors.map((f, idx) => (
@@ -400,7 +616,7 @@ export function InvestigationReportCard({
                   <div className="text-slate-500 dark:text-[#9CB8D0]">{f.detail}</div>
                 </div>
                 <div className="font-mono tabular-nums text-sky-700 dark:text-[#00E5FF] shrink-0">
-                  +{f.weight} pts
+                  +{f.weight} {t('common.pts')}
                 </div>
               </div>
             ))}
@@ -411,10 +627,10 @@ export function InvestigationReportCard({
       {/* Limitations */}
       <div className="pt-4 border-t border-slate-200 dark:border-[#164A70]/70 text-xs text-slate-500 dark:text-[#9CB8D0] space-y-1">
         <div className="font-semibold text-slate-700 dark:text-[#8BE8FF]">
-          {t.report.limitationsTitle}
+          {t('report.limitationsTitle')}
         </div>
         <p>{report.limitations}</p>
-        <p>{t.common.heuristicDisclaimer}</p>
+        <p>{t('common.heuristicDisclaimer')}</p>
       </div>
     </section>
   );

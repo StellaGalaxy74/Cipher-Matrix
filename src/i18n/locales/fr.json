@@ -1,0 +1,775 @@
+{
+  "meta": {
+    "code": "fr",
+    "name": "French",
+    "nativeName": "Français"
+  },
+  "brand": {
+    "appTitle": "CIPHER MATRIX",
+    "tagline": "Réfléchissez avant de cliquer. Enquêtez avant de faire confiance."
+  },
+  "navSections": {
+    "overview": "Aperçu",
+    "investigation": "Investigation",
+    "intelligence": "Renseignement",
+    "resources": "Ressources",
+    "system": "Système"
+  },
+  "nav": {
+    "dashboard": "Tableau de bord",
+    "messageAnalyzer": "Analyseur de messages",
+    "urlInvestigator": "Inspecteur d'URL",
+    "emailDetector": "Détecteur de phishing e-mail",
+    "phoneInvestigator": "Inspecteur de téléphone",
+    "qrInvestigator": "Inspecteur de code QR",
+    "cyberGuard": "CyberGuard AI",
+    "threatAnalytics": "Analytique des menaces",
+    "history": "Historique des enquêtes",
+    "indiaReporting": "Signalement cybercriminalité",
+    "learningCenter": "Centre d'apprentissage",
+    "about": "À propos du projet",
+    "notifications": "Notifications",
+    "settings": "Paramètres",
+    "helpSupport": "Aide et support",
+    "expandSidebar": "Développer la barre latérale",
+    "collapseSidebar": "Réduire la barre latérale",
+    "openNavigation": "Ouvrir la navigation",
+    "analystWorkspace": "Espace Analyste SOC",
+    "analystProfileLabel": "Profil de l'espace analyste",
+    "localSessionStatus": "Session locale du navigateur · {{count}} analyses enregistrées",
+    "footerHelpline": "Ligne d'assistance 1930 · cybercrime.gov.in"
+  },
+  "common": {
+    "startInvestigation": "Lancer une enquête",
+    "viewThreatReports": "Voir les rapports de menace",
+    "analyze": "Enquêter maintenant",
+    "analyzing": "Analyse des signaux...",
+    "clear": "Effacer",
+    "loadSample": "Charger un exemple",
+    "copyReport": "Copier le rapport",
+    "copied": "Copié dans le presse-papiers",
+    "exportJson": "Exporter JSON",
+    "exportPdf": "Télécharger PDF",
+    "delete": "Supprimer",
+    "clearAll": "Effacer l'historique",
+    "searchPlaceholder": "Rechercher enquêtes, ID, catégories...",
+    "filterAll": "Tout",
+    "noData": "Aucun dossier d'enquête pour le moment",
+    "errorGeneric": "Impossible de traiter la demande. Veuillez vérifier votre saisie et réessayer.",
+    "viewReport": "Voir le rapport",
+    "riskScore": "Score de risque",
+    "confidence": "Niveau de confiance",
+    "limitations": "Limites de l'analyse",
+    "heuristicDisclaimer": "Les scores de risque heuristiques combinent correspondance de motifs et analyse IA ; ce sont des indicateurs consultatifs et non des probabilités validées statistiquement.",
+    "scoreFactors": "Facteurs de risque contributifs",
+    "detectedLanguage": "Langue détectée du contenu",
+    "reportLanguage": "Langue du rapport",
+    "on": "ACTIVÉ",
+    "off": "DÉSACTIVÉ",
+    "close": "Fermer",
+    "scamCategory": "Catégorie d'arnaque",
+    "riskClassification": "Classification du risque",
+    "previous": "Précédent",
+    "next": "Suivant",
+    "page": "Page",
+    "scans": "Analyses",
+    "demoBadge": "Démo",
+    "pts": "pts",
+    "yes": "Oui",
+    "no": "Non",
+    "noneDetected": "Aucun détecté",
+    "meanRiskLabel": "Risque moyen : {{score}}/100",
+    "meanLabel": "{{label}} (Moyenne)",
+    "confidenceLevels": {
+      "low": "Faible",
+      "moderate": "Modérée",
+      "high": "Élevée"
+    }
+  },
+  "riskLevels": {
+    "low": "RISQUE FAIBLE",
+    "moderate": "RISQUE MODÉRÉ",
+    "suspicious": "SUSPECT",
+    "high": "RISQUE ÉLEVÉ",
+    "critical": "CRITIQUE"
+  },
+  "categories": {
+    "Phishing": "Hameçonnage (Phishing)",
+    "Smishing": "Smishing (SMS frauduleux)",
+    "Vishing": "Vishing (Appel frauduleux)",
+    "QR Code Phishing": "Hameçonnage par code QR",
+    "Payment Fraud": "Fraude au paiement",
+    "Online shopping fraud": "Fraude aux achats en ligne",
+    "Fake job scams": "Fausses offres d'emploi",
+    "Investment fraud": "Fraude à l'investissement",
+    "Lottery scams": "Arnaques à la loterie",
+    "Identity theft": "Usurpation d'identité",
+    "Social media impersonation": "Usurpation sur réseaux sociaux",
+    "Romance scams": "Arnaques sentimentales",
+    "Technical support scams": "Arnaques au support technique",
+    "Banking fraud": "Fraude bancaire",
+    "Delivery scams": "Arnaques à la livraison",
+    "Malware threats": "Menaces de logiciels malveillants",
+    "Legitimate / Low Threat": "Légitime / Menace faible"
+  },
+  "dashboard": {
+    "welcomeTitle": "Bienvenue dans Cipher Matrix",
+    "welcomeSubtitle": "Votre centre de commandement intelligent pour les enquêtes de cybersécurité.",
+    "title": "Centre des opérations de sécurité",
+    "subtitle": "Vue en temps réel des messages, liens, e-mails et paiements numériques inspectés.",
+    "totalInvestigations": "Total des enquêtes",
+    "threatsDetected": "Menaces détectées",
+    "safeItems": "Résultats sûrs",
+    "suspiciousItems": "Modérés et suspects",
+    "highRiskItems": "Alertes à haut risque",
+    "scannedPct": "{{pct}}% des éléments analysés",
+    "verifiedLowPct": "{{pct}}% vérifié à faible risque",
+    "immediateReview": "Examen immédiat conseillé",
+    "zeroCritical": "Zéro alerte critique",
+    "riskDistribution": "Répartition des risques",
+    "categoryBreakdown": "Statistiques par catégorie",
+    "threatMonitoring": "Surveillance et activité des menaces",
+    "timelineTitle": "Chronologie des enquêtes",
+    "quickInvestigationTitle": "Enquête rapide",
+    "quickCards": {
+      "messageTitle": "Analyser un message suspect",
+      "messageDesc": "Analysez des messages SMS, WhatsApp ou Telegram dans 10 langues.",
+      "urlTitle": "Inspecter une URL",
+      "urlDesc": "Inspectez domaines sosies, raccourcisseurs et liens IP en toute sécurité.",
+      "emailTitle": "Analyser un e-mail suspect",
+      "emailDesc": "Détectez expéditeurs usurpés, pièges d'identifiants et liens malveillants.",
+      "paymentTitle": "Inspecter un code QR",
+      "paymentDesc": "Importez ou scannez des codes QR pour inspecter URL, URI de paiement et Wi-Fi sans risque."
+    },
+    "recentInvestigations": "Enquêtes récentes",
+    "tableColumns": {
+      "id": "ID d'enquête",
+      "type": "Type d'enquête",
+      "date": "Date",
+      "score": "Score de risque",
+      "classification": "Classification",
+      "status": "Statut",
+      "action": "Action"
+    },
+    "statusCompleted": "Terminé",
+    "statusFlagged": "Signalé",
+    "systemStatusTitle": "État du système",
+    "systemComponents": {
+      "frontend": "Application Frontend",
+      "geminiApi": "Connexion Gemini AI",
+      "database": "Stockage local des enquêtes",
+      "binaryAnimation": "Moteur de pluie binaire",
+      "investigationEngine": "Moteur de risque hybride"
+    },
+    "statusLabels": {
+      "connected": "Connecté",
+      "disconnected": "Déconnecté",
+      "notConfigured": "Non configuré",
+      "operational": "Opérationnel",
+      "paused": "En pause / Désactivé",
+      "error": "Erreur"
+    },
+    "securityAlertsTitle": "Alertes de sécurité récentes",
+    "cyberGuardPanelTitle": "Assistant CyberGuard AI",
+    "cyberGuardPanelCta": "Démarrer la conversation",
+    "latestRecommendations": "Dernières recommandations de cybersécurité",
+    "emptyHistoryTitle": "Aucune enquête enregistrée",
+    "emptyHistoryDesc": "Lancez une enquête sur un message, une URL, un e-mail, un téléphone ou un code QR—ou chargez des cas de démonstration—pour alimenter les graphiques SOC.",
+    "loadDemoData": "Charger les cas de démonstration",
+    "demoDataBadge": "Dossier de démonstration",
+    "recommendations": [
+      "Décodez et inspectez toujours les liens ou adresses de paiement QR avant d'ouvrir un site ou d'autoriser un transfert.",
+      "Le cadenas HTTPS garantit uniquement le chiffrement du transport ; vérifiez toujours l'orthographe exacte du domaine.",
+      "Vérifiez les alertes KYC urgentes directement dans l'application officielle de votre banque, jamais via un lien SMS.",
+      "Activez l'authentification à deux facteurs par clé matérielle ou application dédiée sur vos comptes bancaires et e-mails."
+    ]
+  },
+  "messageAnalyzer": {
+    "title": "Analyseur de messages frauduleux par IA",
+    "subtitle": "Inspectez les messages SMS, WhatsApp, Telegram, réseaux sociaux et paiements dans toute langue prise en charge.",
+    "inputLabel": "Contenu du message suspect",
+    "inputPlaceholder": "Collez ici le message suspect (SMS, WhatsApp, Telegram, paiement) en anglais, kannada, hindi, tamoul, français...",
+    "samplesLabel": "Exemples d'enquêtes",
+    "sampleLabels": {
+      "englishScam": "Phishing KYC bancaire (EN)",
+      "kannadaScam": "Arnaque loterie/UPI en kannada (KN)",
+      "hindiScam": "Arnaque facture électrique en hindi (HI)",
+      "tamilScam": "Arnaque emploi en tamoul (TA)",
+      "teluguScam": "Arnaque livraison en télougou (TE)",
+      "safeNotice": "Notification OTP légitime (EN)"
+    }
+  },
+  "urlInvestigator": {
+    "title": "Inspecteur de sites Web et d'URL",
+    "subtitle": "Inspectez la structure du domaine, l'imitation de marque, les raccourcisseurs et les adresses IP sans ouvrir le site.",
+    "urlLabel": "URL du site Web à inspecter",
+    "urlPlaceholder": "https://example.com/verify-account",
+    "httpsNotice": "Important : Le chiffrement HTTPS sécurise uniquement les données en transit. Les sites de phishing utilisent couramment des certificats SSL/TLS valides : HTTPS seul ne garantit jamais la sécurité.",
+    "domainDetails": "Inspection du domaine et de la structure",
+    "securityObservations": "Observations de sécurité",
+    "threatIntelTitle": "Statut du renseignement externe sur les menaces",
+    "protocol": "Protocole",
+    "hostname": "Nom d'hôte",
+    "tld": "Extension (TLD)",
+    "httpsStatus": "Présence HTTPS",
+    "ipBased": "Adresse IP brute",
+    "shortener": "Raccourcisseur d'URL",
+    "lookalike": "Vérification de sosie de marque",
+    "yesHttps": "Oui (HTTPS)",
+    "noHttp": "Non (HTTP)",
+    "googleSafeBrowsing": "Google Safe Browsing",
+    "virusTotal": "VirusTotal",
+    "samplesLabel": "URL d'exemple",
+    "samplePhishing": "Phishing sosie de marque",
+    "sampleIp": "Lien de connexion IP brute",
+    "sampleSafe": "Portail gouvernemental officiel"
+  },
+  "emailDetector": {
+    "title": "Détecteur de phishing par e-mail",
+    "subtitle": "Analysez les incohérences de domaine, la collecte d'identifiants, les menaces urgentes et les liens intégrés.",
+    "senderLabel": "Adresse e-mail de l'expéditeur",
+    "senderPlaceholder": "support-alerts@example-notice.xyz",
+    "senderDomain": "Domaine de l'expéditeur",
+    "freeWebmailNote": "Messagerie gratuite",
+    "brandReference": "Référence de marque",
+    "subjectLabel": "Objet de l'e-mail",
+    "subjectPlaceholder": "Urgent : Vérifiez votre compte sous 24 heures",
+    "bodyLabel": "Corps de l'e-mail",
+    "bodyPlaceholder": "Collez ici le texte de l'e-mail suspect...",
+    "linksLabel": "Liens suspects dans l'e-mail (optionnel)",
+    "linksPlaceholder": "Collez les liens présents dans l'e-mail...",
+    "samplePhishing": "Exemple d'e-mail usurpant une banque",
+    "sampleSafe": "Exemple de reçu légitime"
+  },
+  "phoneInvestigator": {
+    "title": "Inspecteur de numéros de téléphone",
+    "subtitle": "Évaluez les numéros suspects, faux services clients et prétextes d'appels ou SMS frauduleux.",
+    "inputLabel": "Numéro de téléphone ou contexte d'appel",
+    "inputPlaceholder": "ex., +91 9876543210",
+    "contextLabel": "Contexte du message ou de l'appel (optionnel)",
+    "contextPlaceholder": "Décrivez ce que l'interlocuteur a demandé (ex. partager un OTP, installer AnyDesk, rappeler un numéro urgent)...",
+    "formatStatus": "Validation du format",
+    "validFormat": "Format valide",
+    "invalidFormat": "Format inhabituel / non vérifié",
+    "entityKind": "Entité détectée",
+    "entityKinds": {
+      "phone": "Numéro de téléphone",
+      "call_context": "Contexte d'appel"
+    },
+    "patternNotice": "Les vérifications par motifs évaluent uniquement des indicateurs structurels et linguistiques d'arnaque. Elles n'accusent aucun individu et n'interrogent pas les registres télécoms privés.",
+    "sampleFakeSupport": "Faux appel de support client",
+    "sampleSafe": "Ligne gratuite standard"
+  },
+  "qrInvestigator": {
+    "title": "Inspecteur de code QR",
+    "subtitle": "Importez une image QR ou scannez-la avec votre caméra pour décoder URL, URI de paiement, contacts et identifiants Wi-Fi sans ouvrir de liens.",
+    "uploadTab": "Importer image QR",
+    "cameraTab": "Scanner par caméra",
+    "dropzoneTitle": "Déposez une image de code QR ici ou parcourez votre appareil",
+    "dropzoneHint": "Prend en charge PNG, JPG, JPEG et WEBP. Décodé localement dans votre navigateur.",
+    "imageSizeError": "La taille de l'image doit être inférieure à 10 Mo.",
+    "previewAlt": "Aperçu du code QR importé",
+    "selectFile": "Sélectionner image QR",
+    "startCamera": "Démarrer le scan caméra",
+    "stopCamera": "Arrêter la caméra",
+    "cameraHint": "Maintenez votre caméra stable face au code QR dans le cadre. Le décodage s'arrête dès la capture.",
+    "cameraPermissionDenied": "L'accès à la caméra a été refusé ou bloqué. Autorisez la caméra ou importez une image QR.",
+    "cameraUnavailable": "Aucune caméra utilisable détectée sur cet appareil ou navigateur. Vous pouvez importer une image QR.",
+    "decodeFailed": "Aucun code QR lisible détecté dans cette image. Essayez une image plus nette, contrastée et sans reflets.",
+    "decodingImage": "Décodage du contenu QR...",
+    "decodedContentLabel": "Contenu décodé en texte brut",
+    "detectedTypeLabel": "Type de contenu détecté",
+    "sourceMethodLabel": "Méthode de capture",
+    "copyDecoded": "Copier le contenu décodé",
+    "copiedDecoded": "Contenu décodé copié",
+    "safetyNotice": "Mode aperçu sécurisé : les URL et URI de paiement décodés ne sont jamais ouverts ni exécutés automatiquement.",
+    "analyzeQr": "Inspecter le contenu QR",
+    "paymentDetailsTitle": "Champs d'URI de paiement analysés",
+    "payeeAddress": "Adresse du bénéficiaire",
+    "payeeName": "Nom du bénéficiaire",
+    "amount": "Montant",
+    "note": "Note",
+    "wifiDetailsTitle": "Réseau Wi-Fi analysé",
+    "wifiSsid": "Nom du réseau (SSID)",
+    "wifiEncryption": "Chiffrement",
+    "contactDetailsTitle": "Résumé du contact analysé",
+    "linkedUrlTitle": "Inspection de l'URL intégrée",
+    "contentTypes": {
+      "url": "URL",
+      "upiPaymentUri": "URI de paiement UPI",
+      "paymentLink": "Lien de paiement",
+      "contactDetails": "Coordonnées",
+      "wifiCredentials": "Identifiants Wi-Fi",
+      "communicationAction": "Action de communication",
+      "plainText": "Texte brut"
+    },
+    "sourceMethods": {
+      "upload": "Image importée",
+      "camera": "Scan caméra",
+      "sample": "Exemple intégré"
+    },
+    "samplesLabel": "Exemples de codes QR",
+    "samplePhishingUrl": "Lien QR de phishing",
+    "samplePaymentUri": "QR de paiement trompeur",
+    "sampleWifi": "QR Wi-Fi public ouvert",
+    "sampleOfficialUrl": "QR de portail officiel"
+  },
+  "report": {
+    "reportTitle": "Rapport de cyberenquête",
+    "investigationId": "ID d'enquête",
+    "dateTime": "Horodatage",
+    "suspiciousPhrases": "Expressions suspectes relevées",
+    "warningSigns": "Signaux d'alerte identifiés",
+    "explanation": "Évaluation détaillée",
+    "evidence": "Éléments de preuve",
+    "recommendedActions": "Mesures de sécurité recommandées",
+    "limitationsTitle": "Portée et limites",
+    "heuristicNote": "Détail du score heuristique (0–100)",
+    "aiActive": "Analyse multilingue Gemini AI active",
+    "aiFallback": "Mode heuristique par règles (Configurez GEMINI_API_KEY pour l'IA complète)",
+    "noSuspiciousPhrases": "Aucune expression manifestement trompeuse extraite de cette soumission."
+  },
+  "cyberGuard": {
+    "title": "Assistant CyberGuard AI",
+    "subtitle": "Posez des questions multilingues sur la cybersécurité, vérifiez des schémas d'arnaque et obtenez des conseils d'urgence.",
+    "placeholder": "Interrogez CyberGuard AI sur un message, un lien, un code QR ou une mesure de sécurité...",
+    "send": "Envoyer",
+    "clearChat": "Réinitialiser la discussion",
+    "safetyBanner": "Garde de confidentialité : ne partagez jamais vos mots de passe, codes PIN, OTP, CVV ou identifiants bancaires avec qui que ce soit, y compris un chatbot.",
+    "initialGreeting": "Bonjour ! Je suis CyberGuard AI. Collez un scénario suspect ou posez toute question de cybersécurité dans votre langue préférée. Ne partagez jamais de mots de passe, PIN ou OTP.",
+    "quickPrompts": [
+      "Ce message WhatsApp demandant une mise à jour KYC est-il une arnaque ?",
+      "Quelqu'un demande mon code OTP pour annuler une transaction. Que faire ?",
+      "J'ai cliqué par erreur sur un lien suspect. Quelles étapes suivre maintenant ?",
+      "Comment inspecter un code QR suspect avant de le scanner ou de payer ?",
+      "Comment repérer de fausses offres de télétravail ou de tâches sur Telegram ?",
+      "J'ai perdu de l'argent dans une arnaque de paiement numérique. Comment le signaler en Inde ?"
+    ]
+  },
+  "history": {
+    "title": "Historique des enquêtes",
+    "subtitle": "Recherchez, consultez, exportez des rapports PDF/JSON ou effacez les dossiers stockés localement.",
+    "searchPlaceholder": "Filtrer par résumé, catégorie ou ID...",
+    "filterByType": "Filtrer par type",
+    "filterByRisk": "Filtrer par risque",
+    "typeAll": "Tous les types",
+    "typeMessage": "Message",
+    "typeUrl": "URL",
+    "typeEmail": "E-mail",
+    "typePhone": "Téléphone",
+    "typeQr": "Code QR",
+    "exportAllJson": "Tout exporter en JSON",
+    "clearConfirm": "Voulez-vous vraiment supprimer tous les dossiers d'enquête enregistrés ?",
+    "emptyTitle": "Aucun dossier d'enquête correspondant",
+    "emptyDesc": "Les enquêtes terminées s'affichent ici automatiquement lorsque l'enregistrement local est activé dans Paramètres.",
+    "privacyNote": "Minimisation des données : les dossiers restent strictement dans le stockage de votre navigateur sauf suppression."
+  },
+  "analytics": {
+    "title": "Renseignement et analytique des menaces",
+    "subtitle": "Analyse détaillée des catégories d'arnaques, scores de risque, chronologie et langues détectées.",
+    "categoryStats": "Volume par catégorie d'arnaque",
+    "timelineStats": "Chronologie de l'activité d'enquête",
+    "languageBreakdown": "Langues du contenu analysé",
+    "scoreHistogram": "Répartition de gravité des scores"
+  },
+  "notifications": {
+    "title": "Alertes de sécurité et notifications",
+    "subtitle": "Avis opérationnels en temps réel, alertes à haut risque et état du système.",
+    "markAllRead": "Tout marquer comme lu",
+    "clearAlerts": "Effacer les alertes",
+    "emptyTitle": "Aucune alerte de sécurité active",
+    "emptyDesc": "Les détections à haut risque et notifications système importantes apparaîtront ici automatiquement.",
+    "newBadge": "NOUVEAU",
+    "healthOnlineMsg": "Les moteurs hybrides heuristiques et multilingues Gemini AI sont en ligne.",
+    "healthFallbackMsg": "Le serveur fonctionne en mode heuristique par règles. Configurez GEMINI_API_KEY sur le serveur pour activer l'analyse Gemini AI complète.",
+    "backendUnreachable": "Serveur inaccessible"
+  },
+  "help": {
+    "title": "Aide et support",
+    "subtitle": "Guide opérationnel pour les enquêteurs, contrôles multilingues et exports de rapports.",
+    "quickStartTitle": "Démarrage rapide",
+    "quickStartSteps": [
+      {
+        "title": "1. Sélectionnez un module d'enquête",
+        "desc": "Choisissez Message, URL, E-mail, Téléphone ou Code QR depuis la barre latérale ou le tableau de bord."
+      },
+      {
+        "title": "2. Soumettez ou chargez un exemple",
+        "desc": "Collez du texte non fiable ou testez les cas multilingues intégrés en anglais, kannada, hindi, tamoul et télougou."
+      },
+      {
+        "title": "3. Examinez les facteurs et exportez",
+        "desc": "Consultez les facteurs heuristiques, les explications IA et téléchargez des rapports PDF ou JSON."
+      },
+      {
+        "title": "4. Signalez immédiatement toute fraude active",
+        "desc": "En Inde, composez le 1930 ou rendez-vous sur https://cybercrime.gov.in/ via le module de signalement."
+      }
+    ],
+    "faqTitle": "Foire aux questions",
+    "faqs": [
+      {
+        "q": "CIPHER MATRIX ouvre-t-il jamais les URL suspectes ?",
+        "a": "Non. Les URL sont analysées structurellement sur le serveur sans charger ni exécuter la page cible."
+      },
+      {
+        "q": "Pourquoi le HTTPS ne suffit-il pas pour faire confiance à un lien ?",
+        "a": "HTTPS chiffre uniquement les données en transit. Les sites de phishing obtiennent régulièrement des certificats TLS gratuits ; vérifiez toujours le domaine exact."
+      },
+      {
+        "q": "Où est stocké mon historique d'enquêtes ?",
+        "a": "L'historique est conservé localement dans votre navigateur et peut être masqué, exporté ou effacé à tout moment."
+      }
+    ]
+  },
+  "indiaReporting": {
+    "title": "Assistant de signalement cybercriminalité (Inde)",
+    "subtitle": "Canaux officiels de signalement, procédure d'urgence 1930 et conservation des preuves numériques.",
+    "helplineTitle": "Ligne nationale cybercriminalité : 1930",
+    "helplineDesc": "En cas de fraude financière active (UPI, banque en ligne, carte), appelez le 1930 immédiatement durant l'heure d'or pour aider à bloquer les transferts frauduleux.",
+    "portalTitle": "Portail national de signalement cybercriminalité",
+    "portalDesc": "Déposez des plaintes officielles, joignez captures d'écran et preuves de transaction, et suivez votre dossier sur cybercrime.gov.in.",
+    "openPortal": "Ouvrir cybercrime.gov.in",
+    "disclaimer": "Mention importante : CIPHER MATRIX est un outil éducatif et analytique. Il NE dépose PAS de plainte officielle en votre nom. Signalez toujours directement via le 1930 ou https://cybercrime.gov.in/.",
+    "stepsTitle": "Liste d'action immédiate contre la fraude financière",
+    "steps": [
+      {
+        "title": "1. Appelez le 1930 immédiatement",
+        "desc": "Composez le numéro gratuit 1930 dès qu'une somme quitte votre compte."
+      },
+      {
+        "title": "2. Alertez votre banque et bloquez vos accès",
+        "desc": "Contactez le service fraude officiel de votre banque pour bloquer cartes, identifiants UPI ou accès en ligne."
+      },
+      {
+        "title": "3. Déposez plainte sur cybercrime.gov.in",
+        "desc": "Soumettez tous les détails sous Fraude financière ou Autre cybercriminalité et conservez le numéro d'accusé de réception."
+      },
+      {
+        "title": "4. Sécurisez votre appareil et vos comptes",
+        "desc": "Désinstallez toute application d'accès à distance (AnyDesk/TeamViewer) et modifiez vos mots de passe depuis un appareil sain."
+      }
+    ],
+    "evidenceTitle": "Preuves à conserver avant le signalement",
+    "evidenceItems": [
+      "Numéro de référence UTR / transaction à 12 chiffres ainsi que la date, l'heure et le montant exacts.",
+      "Capture du relevé bancaire ou SMS confirmant le débit.",
+      "Identifiant UPI, coordonnées bancaires, numéro de téléphone ou capture de l'appelant.",
+      "Historique complet des discussions, SMS, URL suspectes et en-têtes d'e-mails."
+    ],
+    "emergencyTitle": "Précautions critiques",
+    "emergencyItems": [
+      "Ne cherchez pas de numéros de support bancaire ou UPI dans des résultats aléatoires ou sur les réseaux sociaux.",
+      "Ne payez jamais de « frais de dossier » ou « frais de vérification de remboursement » pour récupérer des fonds.",
+      "Ne supprimez pas les messages ni les journaux d'appels avant d'avoir sauvegardé vos captures."
+    ]
+  },
+  "learning": {
+    "title": "Centre d'apprentissage cybersécurité",
+    "subtitle": "Guides pratiques de défense contre les arnaques et quiz interactif multilingue.",
+    "guidesTab": "Guides de sécurité",
+    "quizTab": "Quiz interactif",
+    "topics": [
+      {
+        "id": "phishing",
+        "title": "Sensibilisation au phishing",
+        "summary": "Reconnaissez les marques usurpées, l'urgence artificielle et les liens sosies avant de saisir vos identifiants.",
+        "tips": [
+          "Vérifiez toujours le nom exact du domaine avant de saisir un mot de passe.",
+          "Les banques légitimes ne menacent jamais de fermer un compte sur-le-champ via un lien SMS non vérifié."
+        ]
+      },
+      {
+        "id": "passwords",
+        "title": "Sécurité des mots de passe",
+        "summary": "Utilisez des phrases secrètes longues et uniques pour chaque compte dans un gestionnaire fiable.",
+        "tips": [
+          "Ne réutilisez jamais le mot de passe de votre e-mail ou banque sur des sites marchands ou sociaux.",
+          "Visez 14 caractères ou plus en combinant mots, chiffres et symboles."
+        ]
+      },
+      {
+        "id": "2fa",
+        "title": "Authentification à deux facteurs (2FA)",
+        "summary": "Ajoutez une seconde couche de vérification au-delà du mot de passe via une app d'authentification ou une clé physique.",
+        "tips": [
+          "Préférez les applications d'authentification aux codes SMS lorsque c'est disponible.",
+          "Ne partagez jamais de code de vérification 2FA avec un appelant ou un prétendu support."
+        ]
+      },
+      {
+        "id": "banking",
+        "title": "Banque en ligne sécurisée",
+        "summary": "Accédez à vos services bancaires uniquement via les applications officielles ou des favoris saisis manuellement.",
+        "tips": [
+          "Activez les alertes SMS et e-mail en temps réel pour chaque opération.",
+          "Évitez de vous connecter à votre banque depuis un ordinateur public ou partagé."
+        ]
+      },
+      {
+        "id": "qr",
+        "title": "Défense contre le phishing QR (Quishing)",
+        "summary": "Décodez les liens QR et URI de paiement en toute sécurité avant d'ouvrir une page ou d'autoriser un transfert.",
+        "tips": [
+          "Rappel : scanner un QR de paiement envoie uniquement de l'argent — ne scannez jamais un QR pour recevoir un remboursement ou un lot.",
+          "Inspectez toujours le domaine décodé pour repérer fautes de frappe ou raccourcisseurs."
+        ]
+      },
+      {
+        "id": "social",
+        "title": "Confidentialité sur les réseaux sociaux",
+        "summary": "Limitez les informations publiques et vérifiez les demandes d'argent urgentes émanant de proches.",
+        "tips": [
+          "Appelez directement votre ami avant d'envoyer de l'argent demandé sur Instagram ou WhatsApp.",
+          "Limitez la visibilité de votre numéro et de votre profil dans les paramètres."
+        ]
+      },
+      {
+        "id": "wifi",
+        "title": "Sécurité des Wi-Fi publics",
+        "summary": "Protégez vos données sur les réseaux d'aéroports, cafés et hôtels où le trafic peut être intercepté.",
+        "tips": [
+          "Évitez toute transaction financière sur un Wi-Fi public ouvert ; utilisez les données mobiles.",
+          "Désactivez la connexion automatique au Wi-Fi et le partage de fichiers."
+        ]
+      },
+      {
+        "id": "malware",
+        "title": "Prévention des malwares et APK",
+        "summary": "Évitez d'installer des fichiers APK inconnus ou des outils d'accès à distance demandés par des inconnus.",
+        "tips": [
+          "Installez vos applications uniquement depuis Google Play Store ou Apple App Store.",
+          "Gardez votre système et votre navigateur à jour avec les derniers correctifs."
+        ]
+      },
+      {
+        "id": "identity",
+        "title": "Prévention du vol d'identité",
+        "summary": "Protégez vos documents Aadhaar, PAN, passeport et justificatifs KYC contre tout usage abusif.",
+        "tips": [
+          "Utilisez des copies masquées et activez le verrouillage biométrique lorsqu'il n'est pas utilisé.",
+          "Surveillez régulièrement vos relevés de crédit pour détecter toute demande inconnue."
+        ]
+      }
+    ],
+    "quizTitle": "Quiz de défense contre les cyberarnaques",
+    "quizSubtitle": "Testez votre capacité à repérer l'ingénierie sociale, le phishing et les arnaques UPI.",
+    "questionLabel": "Question",
+    "ofLabel": "sur",
+    "nextQuestion": "Question suivante",
+    "finishQuiz": "Voir les résultats",
+    "retryQuiz": "Recommencer le quiz",
+    "scoreLabel": "Votre score",
+    "quizSummaryPass": "Excellente vigilance ! Continuez à vérifier liens et demandes de paiement avant d'agir.",
+    "quizSummaryReview": "Bon effort ! Relisez les guides de sécurité ci-dessus pour renforcer vos réflexes.",
+    "questions": [
+      {
+        "question": "Un appelant prétend vous avoir envoyé ₹5,000 par erreur et demande votre code PIN UPI pour vous rembourser/recevoir la somme. Qu'est-ce qui est vrai ?",
+        "options": [
+          "Saisir votre PIN UPI est requis pour recevoir de l'argent",
+          "Saisir votre PIN UPI sert UNIQUEMENT à envoyer de l'argent depuis votre compte",
+          "C'est sûr si l'appelant affiche une photo verte vérifiée",
+          "Vous devez d'abord partager l'OTP pour vérifier votre banque"
+        ],
+        "correctIndex": 1,
+        "explanation": "Vous n'avez jamais besoin d'un PIN UPI pour recevoir des fonds. Valider avec votre PIN autorise un débit de votre compte."
+      },
+      {
+        "question": "Un lien affiche un cadenas (HTTPS), comme https://sbi-kyc-update.xyz. Le HTTPS prouve-t-il que le site est sûr ?",
+        "options": [
+          "Oui, HTTPS signifie que la banque centrale a vérifié le site",
+          "Oui, les escrocs ne peuvent pas obtenir de certificat SSL",
+          "Non, HTTPS chiffre uniquement le trafic ; les sites de phishing utilisent aussi HTTPS",
+          "Seulement s'il s'ouvre vite sur données mobiles"
+        ],
+        "correctIndex": 2,
+        "explanation": "HTTPS protège les données en transit, pas la légitimité du site. Vérifiez toujours le nom de domaine exact."
+      },
+      {
+        "question": "Un inconnu se disant du support de livraison vous demande d'installer AnyDesk pour vérifier votre adresse. Que devez-vous faire ?",
+        "options": [
+          "L'installer brièvement en surveillant l'écran",
+          "Refuser immédiatement : ces applications donnent le contrôle de votre téléphone et banque",
+          "L'installer seulement après avoir coupé le Wi-Fi",
+          "Partager la date d'expiration de votre carte à la place"
+        ],
+        "correctIndex": 1,
+        "explanation": "Les escrocs utilisent AnyDesk ou TeamViewer pour lire vos OTP et effectuer des virements non autorisés."
+      },
+      {
+        "question": "En Inde, quel est le numéro vert officiel pour signaler immédiatement une fraude financière numérique active ?",
+        "options": ["1001", "1930", "1400", "1818"],
+        "correctIndex": 1,
+        "explanation": "Composez le 1930 immédiatement et déposez une plainte détaillée sur https://cybercrime.gov.in/ pour maximiser le blocage des fonds."
+      },
+      {
+        "question": "Quel indice révèle fortement une fausse offre d'emploi ou arnaque aux tâches Telegram ?",
+        "options": [
+          "Un entretien formel via un e-mail de domaine d'entreprise vérifié",
+          "Vous demander une caution ou recharge pour débloquer des gains quotidiens plus élevés",
+          "Publier une offre sur un portail carrière officiel",
+          "Demander votre CV au format PDF"
+        ],
+        "correctIndex": 1,
+        "explanation": "Les employeurs légitimes ne demandent jamais aux candidats de verser de l'argent ou de payer des frais pour recevoir un salaire."
+      }
+    ]
+  },
+  "settings": {
+    "title": "Paramètres et personnalisation",
+    "subtitle": "Personnalisez la langue, l'animation binaire Matrix, le thème et la confidentialité locale.",
+    "languageSection": "Préférences multilingues et de rapport",
+    "uiLanguage": "Langue de l'interface",
+    "autoDetectInput": "Détecter automatiquement la langue du contenu soumis",
+    "followAppLanguage": "Générer les rapports d'enquête dans la langue de l'application",
+    "reportLanguage": "Langue personnalisée des rapports",
+    "visualSection": "Contrôles d'interface et pluie binaire",
+    "themeLabel": "Thème de couleur",
+    "darkTheme": "Cyber Sombre",
+    "lightTheme": "Clair Épuré",
+    "rainSpeedLabel": "Vitesse d'animation",
+    "speedSlow": "Lente",
+    "speedNormal": "Normale",
+    "speedFast": "Rapide",
+    "rainIntensityLabel": "Densité / Intensité",
+    "intensityLow": "Faible",
+    "intensityMedium": "Moyenne",
+    "intensityHigh": "Élevée",
+    "glowEffectLabel": "Effet de lueur néon",
+    "privacySection": "Confidentialité et historique des enquêtes",
+    "saveHistoryLabel": "Enregistrer l'historique localement",
+    "maskPreviewLabel": "Masquer les longs aperçus dans l'historique",
+    "notificationsLabel": "Afficher les notifications contextuelles",
+    "resetDefaults": "Réinitialiser les paramètres",
+    "savedToast": "Préférences enregistrées localement."
+  },
+  "about": {
+    "title": "À propos du projet et confidentialité",
+    "subtitle": "Architecture académique, politique de minimisation des données et objectifs de cybersécurité.",
+    "projectTitleLabel": "Titre du projet",
+    "projectTitleValue": "CIPHER MATRIX",
+    "domainLabel": "Domaine du projet",
+    "domainValue": "Intelligence artificielle et réseaux informatiques / Cybersécurité",
+    "problemTitle": "Problématique",
+    "problemBody": "L'essor des communications numériques et des services financiers en ligne offre aux cybercriminels des occasions de tromper les utilisateurs par phishing, messages frauduleux, faux sites et arnaques financières. Beaucoup d'utilisateurs manquent de connaissances techniques pour repérer ces menaces.",
+    "solutionTitle": "Solution proposée",
+    "solutionBody": "CIPHER MATRIX est une application multilingue de cybersécurité propulsée par l'IA qui analyse les contenus numériques suspects à l'aide d'intelligence artificielle, reconnaissance de motifs et détection par règles.",
+    "objectivesTitle": "Objectifs du projet",
+    "objectives": [
+      "Détecter les messages suspects sur SMS, WhatsApp, Telegram et réseaux sociaux.",
+      "Identifier les tentatives de phishing et l'usurpation de domaine dans les e-mails.",
+      "Analyser les URL dangereuses et codes QR sans jamais visiter ni exécuter de cibles malveillantes.",
+      "Reconnaître les schémas d'arnaque courants, dont les codes QR de paiement trompeurs et fausses offres d'emploi.",
+      "Prendre en charge les langues régionales indiennes : kannada, hindi, tamoul, télougou, malayalam, marathi et bengali.",
+      "Renforcer la sensibilisation à la cybersécurité grâce à des guides structurés et des quiz interactifs.",
+      "Fournir des recommandations concrètes et des ressources officielles de signalement en Inde."
+    ],
+    "outcomeTitle": "Résultat attendu",
+    "outcomeBody": "Un assistant de cybersécurité intelligent, accessible et multilingue qui aide les utilisateurs à repérer les arnaques et prendre des décisions plus sûres en ligne.",
+    "privacyTitle": "Politique de confidentialité et garanties",
+    "privacyPoints": [
+      "Toutes les clés API restent strictement côté serveur et ne sont jamais exposées au navigateur.",
+      "Les messages, URL et e-mails soumis sont traités strictement comme des données non fiables avec barrières anti-injection.",
+      "Les URL suspectes sont inspectées structurellement et ne sont jamais ouvertes automatiquement par le client.",
+      "La plateforme ne demande ni ne collecte jamais mots de passe, PIN, OTP ou identifiants bancaires.",
+      "L'historique reste dans le stockage de votre navigateur et peut être supprimé à tout moment."
+    ],
+    "helpTitle": "Aide et support",
+    "helpPoints": [
+      "Utilisez les boutons d'exemple dans chaque analyseur pour tester des détections en anglais, kannada, hindi, tamoul et télougou.",
+      "Changez de langue à tout moment via l'icône globe dans la barre supérieure : rapports et CyberGuard AI s'adaptent aussitôt.",
+      "Exportez toute enquête en rapport PDF ou JSON structuré pour documentation ou évaluation académique."
+    ]
+  },
+  "demoCases": {
+    "limitations": "Dossier de démonstration créé localement pour illustrer l'analytique SOC.",
+    "c1": {
+      "detectedLanguage": "Anglais",
+      "phrase1Exp": "Tactique d'urgence artificielle conçue pour précipiter les victimes sans vérification.",
+      "phrase2Exp": "Domaine sosie imitant un portail bancaire officiel sur une extension à haut risque.",
+      "warnings": [
+        "Menace de suspension immédiate du compte si un lien externe n'est pas ouvert.",
+        "Domaine .xyz non officiel prétendant vérifier le KYC bancaire."
+      ],
+      "factors": [
+        { "factor": "Urgence et menace de compte", "detail": "Délai de suspension de 2 heures." },
+        { "factor": "URL sosie de marque", "detail": "Usurpe le portail KYC de SBI." }
+      ],
+      "explanation": "Cas de démonstration : tentative classique de smishing KYC bancaire combinant urgence artificielle et URL frauduleuse.",
+      "evidence": ["Lien externe .xyz dans le SMS", "Allégation non vérifiée de suspension KYC"],
+      "actions": [
+        "Ne cliquez pas sur le lien et ne saisissez aucun identifiant.",
+        "Vérifiez votre statut KYC uniquement dans l'application officielle de votre banque."
+      ]
+    },
+    "c2": {
+      "detectedLanguage": "Charge QR / Technique",
+      "phrase1Exp": "Domaine sosie usurpant un portail bancaire officiel sur une extension .xyz à haut risque.",
+      "warnings": [
+        "Le code QR redirige vers un domaine KYC sosie non officiel.",
+        "Exploite l'opacité du QR pour masquer le domaine suspect jusqu'au scan."
+      ],
+      "factors": [
+        { "factor": "Sosie potentiel de marque (sbi)", "detail": "Le domaine imite le portail KYC de SBI." },
+        { "factor": "TLD très abusé (.xyz)", "detail": "Extension jetable courante dans le phishing." }
+      ],
+      "explanation": "Cas de démonstration : charge utile de phishing par code QR (« quishing ») orientant les victimes vers un faux domaine bancaire sans ouvrir l'URL.",
+      "evidence": ["URL décodée https://sbi-kyc-verify-portal.xyz/login?ref=qr_alert", "Motif de sosie de marque"],
+      "actions": [
+        "N'ouvrez pas l'URL décodée et ne saisissez aucun identifiant bancaire.",
+        "Vérifiez les avis KYC exclusivement dans l'application officielle de votre banque."
+      ]
+    },
+    "c3": {
+      "detectedLanguage": "Anglais",
+      "warnings": [
+        "Hôte par adresse IP brute au lieu d'un nom de domaine bancaire vérifié.",
+        "Protocole HTTP non chiffré sur un chemin de connexion."
+      ],
+      "factors": [
+        { "factor": "Hôte IP brut", "detail": "Utilise une adresse IPv4 littérale au lieu d'un domaine enregistré." },
+        { "factor": "Absence de HTTPS", "detail": "Formulaire de connexion HTTP en clair." }
+      ],
+      "explanation": "Cas de démonstration : page de collecte d'identifiants hébergée directement sur une adresse IP brute sans HTTPS.",
+      "evidence": ["Adresse IPv4 198.51.100.44", "Chemin /netbanking/auth"],
+      "actions": [
+        "Ne soumettez jamais d'identifiants bancaires sur des URL par IP.",
+        "Utilisez des favoris officiels ou des applications bancaires vérifiées."
+      ]
+    },
+    "c4": {
+      "detectedLanguage": "Anglais",
+      "phrase1Exp": "Schéma courant d'arnaque aux tâches demandant un dépôt préalable pour débloquer des commissions.",
+      "warnings": [
+        "Offre de télétravail très rémunérée non sollicitée via Telegram.",
+        "Domaine expéditeur .top à faible réputation."
+      ],
+      "factors": [
+        { "factor": "Motif d'arnaque aux tâches", "detail": "Promet des gains quotidiens irréalistes." },
+        { "factor": "TLD suspect", "detail": "Incohérence du domaine .top." }
+      ],
+      "explanation": "Cas de démonstration : fausse offre de recrutement en télétravail utilisant des promesses de gains par tâches Telegram.",
+      "evidence": ["Domaine expéditeur global-task-rewards.top", "Promesse de paiement Telegram"],
+      "actions": ["Ne versez jamais de dépôt d'inscription ou de déblocage de tâches à un employeur."]
+    },
+    "c5": {
+      "detectedLanguage": "Kannada",
+      "warnings": ["Avis de recrutement transféré non vérifié ; contrôlez l'URL du portail officiel."],
+      "factors": [
+        { "factor": "Ambiguïté d'avis transféré", "detail": "Absence de domaine officiel vérifiable." }
+      ],
+      "explanation": "Cas de démonstration : message régional de recrutement en kannada nécessitant une vérification manuelle sur un portail officiel .gov.in.",
+      "evidence": ["Aucun lien officiel vérifié inclus"],
+      "actions": ["Vérifiez sur les portails gouvernementaux officiels avant de partager des informations."]
+    },
+    "c6": {
+      "detectedLanguage": "Anglais",
+      "factors": [
+        { "factor": "TLD gouvernemental officiel", "detail": "Structure de domaine .gov.in vérifiée avec HTTPS." }
+      ],
+      "explanation": "Cas de démonstration : domaine officiel du Portail national de signalement de la cybercriminalité du gouvernement indien.",
+      "evidence": ["HTTPS valide", "Domaine exact cybercrime.gov.in"],
+      "actions": ["Sûr pour signaler des incidents de cybercriminalité vérifiés en Inde."]
+    }
+  }
+}

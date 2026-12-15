@@ -10,7 +10,16 @@ export type LanguageCode =
   | 'es'
   | 'fr';
 
-export type InvestigationType = 'message' | 'url' | 'email' | 'phone_upi';
+export type InvestigationType = 'message' | 'url' | 'email' | 'phone' | 'qr';
+
+export type QrContentType =
+  | 'URL'
+  | 'UPI Payment URI'
+  | 'Payment Link'
+  | 'Contact Details'
+  | 'Wi-Fi Credentials'
+  | 'Communication Action'
+  | 'Plain Text';
 
 export type RiskClassification =
   | 'LOW RISK'
@@ -23,7 +32,8 @@ export const SCAM_CATEGORIES = [
   'Phishing',
   'Smishing',
   'Vishing',
-  'UPI fraud',
+  'QR Code Phishing',
+  'Payment Fraud',
   'Online shopping fraud',
   'Fake job scams',
   'Investment fraud',
@@ -93,13 +103,34 @@ export interface EmailInspectionDetails {
   suspectedBrandImpersonation: string | null;
 }
 
-export interface PhoneUpiInspectionDetails {
-  entityKind: 'phone' | 'upi' | 'payment_message';
+export interface PhoneInspectionDetails {
+  entityKind: 'phone' | 'call_context';
   submittedValue: string;
   formatValid: boolean;
-  parsedHandle?: string;
-  pspProvider?: string;
   patternNotice: string;
+}
+
+export interface QrInspectionDetails {
+  decodedContent: string;
+  contentType: QrContentType;
+  sourceMethod: 'upload' | 'camera' | 'sample';
+  decodedUrl?: string;
+  paymentUri?: {
+    scheme: string;
+    payeeAddress?: string;
+    payeeName?: string;
+    amount?: string;
+    currency?: string;
+    note?: string;
+  };
+  wifiDetails?: {
+    ssid?: string;
+    encryption?: string;
+    hidden?: boolean;
+  };
+  contactSummary?: string;
+  urlDetails?: UrlInspectionDetails;
+  safetyNotice: string;
 }
 
 export interface InvestigationReport {
@@ -122,9 +153,11 @@ export interface InvestigationReport {
   limitations: string;
   aiAnalysisAvailable: boolean;
   aiNotice?: string;
+  isDemo?: boolean;
   urlDetails?: UrlInspectionDetails;
   emailDetails?: EmailInspectionDetails;
-  phoneUpiDetails?: PhoneUpiInspectionDetails;
+  phoneDetails?: PhoneInspectionDetails;
+  qrDetails?: QrInspectionDetails;
 }
 
 export interface ChatMessage {
@@ -142,12 +175,29 @@ export interface UserSettings {
   autoDetectInputLanguage: boolean;
   followAppLanguageForReports: boolean;
   theme: 'dark' | 'light';
-  binaryRainEnabled: boolean;
   binaryRainSpeed: 'slow' | 'normal' | 'fast';
   binaryRainIntensity: 'low' | 'medium' | 'high';
   binaryRainGlow: boolean;
   notificationsEnabled: boolean;
-  reducedMotionOverride: boolean;
   saveHistoryLocally: boolean;
   maskSensitivePreview: boolean;
+}
+
+export interface SystemHealthStatus {
+  checked: boolean;
+  backendOnline: boolean;
+  aiConfigured: boolean;
+  googleSafeBrowsing: boolean;
+  virusTotal: boolean;
+  error?: string;
+}
+
+export interface AppNotification {
+  id: string;
+  title: string;
+  message: string;
+  severity: 'info' | 'warning' | 'critical';
+  timestamp: string;
+  read: boolean;
+  reportId?: string;
 }

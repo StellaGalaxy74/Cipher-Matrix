@@ -12,7 +12,8 @@ import {
   inspectUrlStructure,
   runEmailHeuristics,
   runMessageHeuristics,
-  runPhoneUpiHeuristics,
+  runPhoneHeuristics,
+  runQrHeuristics,
 } from './server/riskEngine.ts';
 import {
   analyzeWithGemini,
@@ -20,6 +21,12 @@ import {
   isGeminiConfigured,
   LANGUAGE_NAMES,
 } from './server/geminiService.ts';
+import {
+  formatTemplate,
+  getServerCopy,
+  localizeScoreFactors,
+  translateQrContentTypeServer,
+} from './server/localizedFallback.ts';
 
 dotenv.config();
 
@@ -63,8 +70,9 @@ function rateLimiter(req: express.Request, res: express.Response, next: express.
   const maxRequests = 40;
   const timestamps = (rateBuckets.get(ip) || []).filter((t) => now - t < windowMs);
   if (timestamps.length >= maxRequests) {
+    const lang = normalizeLanguage(req.body?.reportLanguage || req.body?.language);
     res.status(429).json({
-      error: 'Too many investigation requests. Please wait a minute before trying again.',
+      error: getServerCopy(lang).errors.rateLimit,
     });
     return;
   }
@@ -73,18 +81,17 @@ function rateLimiter(req: express.Request, res: express.Response, next: express.
   next();
 }
 
-async function checkOptionalThreatIntel(urlToCheck: string) {
+async function checkOptionalThreatIntel(urlToCheck: string, lang: LanguageCode) {
   const gsbKey = process.env.GOOGLE_SAFE_BROWSING_API_KEY;
   const vtKey = process.env.VIRUSTOTAL_API_KEY;
+  const copy = getServerCopy(lang);
 
   const googleSafeBrowsing = {
     configured: Boolean(gsbKey),
     checked: false,
     flagged: false,
     threats: [] as string[],
-    note: gsbKey
-      ? 'Google Safe Browsing lookup executed.'
-      : 'Optional GOOGLE_SAFE_BROWSING_API_KEY not configured; structural heuristics applied.',
+    note: gsbKey ? copy.notices.gsbChecked : copy.notices.gsbNotConfigured,
   };
 
   if (gsbKey) {
@@ -114,15 +121,15 @@ async function checkOptionalThreatIntel(urlToCheck: string) {
           googleSafeBrowsing.threats = data.matches
             .map((m) => m.threatType || 'THREAT')
             .filter(Boolean);
-          googleSafeBrowsing.note = 'Flagged by Google Safe Browsing.';
+          googleSafeBrowsing.note = copy.notices.gsbFlagged;
         } else {
-          googleSafeBrowsing.note = 'No match returned by Google Safe Browsing (not a guarantee of safety).';
+          googleSafeBrowsing.note = copy.notices.gsbClean;
         }
       } else {
-        googleSafeBrowsing.note = `Google Safe Browsing lookup returned HTTP ${resp.status}.`;
+        googleSafeBrowsing.note = formatTemplate(copy.notices.gsbHttpError, { status: resp.status });
       }
     } catch {
-      googleSafeBrowsing.note = 'Google Safe Browsing lookup timed out or failed.';
+      googleSafeBrowsing.note = copy.notices.gsbFailed;
     }
   }
 
@@ -131,9 +138,7 @@ async function checkOptionalThreatIntel(urlToCheck: string) {
     checked: false,
     maliciousCount: undefined as number | undefined,
     suspiciousCount: undefined as number | undefined,
-    note: vtKey
-      ? 'VirusTotal lookup executed.'
-      : 'Optional VIRUSTOTAL_API_KEY not configured; structural heuristics applied.',
+    note: vtKey ? copy.notices.vtChecked : copy.notices.vtNotConfigured,
   };
 
   if (vtKey) {
@@ -151,12 +156,15 @@ async function checkOptionalThreatIntel(urlToCheck: string) {
         virusTotal.checked = true;
         virusTotal.maliciousCount = stats?.malicious ?? 0;
         virusTotal.suspiciousCount = stats?.suspicious ?? 0;
-        virusTotal.note = `VirusTotal report: ${virusTotal.maliciousCount} malicious, ${virusTotal.suspiciousCount} suspicious detections.`;
+        virusTotal.note = formatTemplate(copy.notices.vtReport, {
+          malicious: virusTotal.maliciousCount,
+          suspicious: virusTotal.suspiciousCount,
+        });
       } else {
-        virusTotal.note = `VirusTotal lookup returned HTTP ${resp.status}.`;
+        virusTotal.note = formatTemplate(copy.notices.vtHttpError, { status: resp.status });
       }
     } catch {
-      virusTotal.note = 'VirusTotal lookup timed out or failed.';
+      virusTotal.note = copy.notices.vtFailed;
     }
   }
 
@@ -167,6 +175,7 @@ function combineHybridScore(params: {
   heuristicScore: number;
   heuristicFactors: ScoreFactor[];
   aiScore?: number;
+  reportLanguage: LanguageCode;
 }): { finalScore: number; factors: ScoreFactor[] } {
   const factors = [...params.heuristicFactors];
   if (typeof params.aiScore === 'number') {
@@ -179,11 +188,14 @@ function combineHybridScore(params: {
       weight: Math.round(params.aiScore * 0.6),
       detail: `Contextual language & social-engineering assessment contributed ${params.aiScore}/100 (60% hybrid weight).`,
     });
-    return { finalScore, factors };
+    return {
+      finalScore,
+      factors: localizeScoreFactors(factors, params.reportLanguage),
+    };
   }
   return {
     finalScore: Math.max(0, Math.min(100, Math.round(params.heuristicScore))),
-    factors,
+    factors: localizeScoreFactors(factors, params.reportLanguage),
   };
 }
 
@@ -208,9 +220,10 @@ async function startServer() {
     const content = typeof req.body?.content === 'string' ? req.body.content.trim() : '';
     const reportLanguage = normalizeLanguage(req.body?.reportLanguage);
     const autoDetectInputLanguage = req.body?.autoDetectInputLanguage !== false;
+    const copy = getServerCopy(reportLanguage);
 
     if (!content || content.length < 4 || content.length > 8000) {
-      res.status(400).json({ error: 'Please provide a message between 4 and 8000 characters.' });
+      res.status(400).json({ error: copy.errors.invalidMessage });
       return;
     }
 
@@ -227,14 +240,17 @@ async function startServer() {
       heuristicScore: heuristics.heuristicScore,
       heuristicFactors: heuristics.factors,
       aiScore: aiResult.data?.aiRiskScore,
+      reportLanguage,
     });
+
+    const localizedHeuristicFactors = localizeScoreFactors(heuristics.factors, reportLanguage);
 
     const report: InvestigationReport = {
       id: makeInvestigationId(),
       timestamp: new Date().toISOString(),
       type: 'message',
       inputSummary: sanitizeSummary(content),
-      detectedLanguage: aiResult.data?.detectedLanguage || 'Auto-detected via pattern rules',
+      detectedLanguage: aiResult.data?.detectedLanguage || copy.detectedLangs.autoPattern,
       reportLanguage,
       riskScore: finalScore,
       riskClassification: classifyRiskScore(finalScore),
@@ -244,25 +260,18 @@ async function startServer() {
       warningSigns:
         aiResult.data?.warningSigns?.length
           ? aiResult.data.warningSigns
-          : heuristics.factors.map((f) => `${f.factor}: ${f.detail}`),
+          : localizedHeuristicFactors.map((f) => `${f.factor}: ${f.detail}`),
       scoreFactors: factors,
-      explanation:
-        aiResult.data?.explanation ||
-        'Rule-based heuristic scan completed. Configure GEMINI_API_KEY for full multilingual AI contextual explanation.',
+      explanation: aiResult.data?.explanation || copy.fallbacks.messageExplanation,
       evidence:
         aiResult.data?.evidence?.length
           ? aiResult.data.evidence
-          : heuristics.factors.map((f) => f.detail),
+          : localizedHeuristicFactors.map((f) => f.detail),
       recommendedActions:
         aiResult.data?.recommendedActions?.length
           ? aiResult.data.recommendedActions
-          : [
-              'Do not click unverified links or share OTPs, PINs, or passwords.',
-              'Independently verify claims through the official organization website or app.',
-            ],
-      limitations:
-        aiResult.data?.limitations ||
-        'This score is a heuristic assessment combining pattern matching and AI analysis, not a statistically validated probability.',
+          : copy.fallbacks.messageActions,
+      limitations: aiResult.data?.limitations || copy.fallbacks.messageLimitations,
       aiAnalysisAvailable: Boolean(aiResult.data),
       aiNotice: aiResult.error,
     };
@@ -274,14 +283,15 @@ async function startServer() {
     const rawUrl = typeof req.body?.url === 'string' ? req.body.url.trim() : '';
     const reportLanguage = normalizeLanguage(req.body?.reportLanguage);
     const autoDetectInputLanguage = req.body?.autoDetectInputLanguage !== false;
+    const copy = getServerCopy(reportLanguage);
 
     if (!rawUrl || rawUrl.length < 4 || rawUrl.length > 2048) {
-      res.status(400).json({ error: 'Please enter a valid URL (4 to 2048 characters).' });
+      res.status(400).json({ error: copy.errors.invalidUrl });
       return;
     }
 
     const structural = inspectUrlStructure(rawUrl);
-    const threatIntel = await checkOptionalThreatIntel(structural.details.normalizedUrl);
+    const threatIntel = await checkOptionalThreatIntel(structural.details.normalizedUrl, reportLanguage);
 
     let extraIntelScore = 0;
     const extraFactors = [...structural.factors];
@@ -317,14 +327,17 @@ async function startServer() {
       heuristicScore,
       heuristicFactors: extraFactors,
       aiScore: aiResult.data?.aiRiskScore,
+      reportLanguage,
     });
+
+    const localizedExtraFactors = localizeScoreFactors(extraFactors, reportLanguage);
 
     const report: InvestigationReport = {
       id: makeInvestigationId(),
       timestamp: new Date().toISOString(),
       type: 'url',
       inputSummary: sanitizeSummary(rawUrl),
-      detectedLanguage: aiResult.data?.detectedLanguage || 'URL / Technical',
+      detectedLanguage: aiResult.data?.detectedLanguage || copy.detectedLangs.urlTechnical,
       reportLanguage,
       riskScore: finalScore,
       riskClassification: classifyRiskScore(finalScore),
@@ -336,29 +349,26 @@ async function startServer() {
       warningSigns:
         aiResult.data?.warningSigns?.length
           ? aiResult.data.warningSigns
-          : extraFactors.map((f) => `${f.factor}: ${f.detail}`),
+          : localizedExtraFactors.map((f) => `${f.factor}: ${f.detail}`),
       scoreFactors: factors,
-      explanation:
-        aiResult.data?.explanation ||
-        'URL structural inspection completed. Note that HTTPS encryption alone never guarantees a website is safe.',
+      explanation: aiResult.data?.explanation || copy.fallbacks.urlExplanation,
       evidence:
         aiResult.data?.evidence?.length
           ? aiResult.data.evidence
-          : extraFactors.map((f) => f.detail),
+          : localizedExtraFactors.map((f) => f.detail),
       recommendedActions:
         aiResult.data?.recommendedActions?.length
           ? aiResult.data.recommendedActions
-          : [
-              'Do not open suspicious URLs or enter credentials on unverified domains.',
-              'Type official bank or government URLs manually rather than clicking message links.',
-            ],
-      limitations:
-        aiResult.data?.limitations ||
-        'This tool inspects URL structure safely without automatically visiting or executing the target webpage. Scores are heuristic assessments.',
+          : copy.fallbacks.urlActions,
+      limitations: aiResult.data?.limitations || copy.fallbacks.urlLimitations,
       aiAnalysisAvailable: Boolean(aiResult.data),
       aiNotice: aiResult.error,
       urlDetails: {
         ...structural.details,
+        httpsNote:
+          structural.details.protocol === 'invalid'
+            ? copy.notices.malformedHttpsNote
+            : copy.notices.httpsNote,
         threatIntel,
       },
     };
@@ -373,9 +383,10 @@ async function startServer() {
     const linksText = typeof req.body?.linksText === 'string' ? req.body.linksText.trim() : '';
     const reportLanguage = normalizeLanguage(req.body?.reportLanguage);
     const autoDetectInputLanguage = req.body?.autoDetectInputLanguage !== false;
+    const copy = getServerCopy(reportLanguage);
 
     if (!senderEmail && !subject && !body) {
-      res.status(400).json({ error: 'Please provide sender email, subject, or email body to analyze.' });
+      res.status(400).json({ error: copy.errors.invalidEmail });
       return;
     }
 
@@ -394,14 +405,17 @@ async function startServer() {
       heuristicScore: emailHeuristics.heuristicScore,
       heuristicFactors: emailHeuristics.factors,
       aiScore: aiResult.data?.aiRiskScore,
+      reportLanguage,
     });
+
+    const localizedEmailFactors = localizeScoreFactors(emailHeuristics.factors, reportLanguage);
 
     const report: InvestigationReport = {
       id: makeInvestigationId(),
       timestamp: new Date().toISOString(),
       type: 'email',
       inputSummary: sanitizeSummary(`${senderEmail ? `[${senderEmail}] ` : ''}${subject || body}`),
-      detectedLanguage: aiResult.data?.detectedLanguage || 'Auto-detected via pattern rules',
+      detectedLanguage: aiResult.data?.detectedLanguage || copy.detectedLangs.autoPattern,
       reportLanguage,
       riskScore: finalScore,
       riskClassification: classifyRiskScore(finalScore),
@@ -413,25 +427,18 @@ async function startServer() {
       warningSigns:
         aiResult.data?.warningSigns?.length
           ? aiResult.data.warningSigns
-          : emailHeuristics.factors.map((f) => `${f.factor}: ${f.detail}`),
+          : localizedEmailFactors.map((f) => `${f.factor}: ${f.detail}`),
       scoreFactors: factors,
-      explanation:
-        aiResult.data?.explanation ||
-        'Email structural and keyword heuristics completed. Verify sender domain authenticity before replying or clicking links.',
+      explanation: aiResult.data?.explanation || copy.fallbacks.emailExplanation,
       evidence:
         aiResult.data?.evidence?.length
           ? aiResult.data.evidence
-          : emailHeuristics.factors.map((f) => f.detail),
+          : localizedEmailFactors.map((f) => f.detail),
       recommendedActions:
         aiResult.data?.recommendedActions?.length
           ? aiResult.data.recommendedActions
-          : [
-              'Inspect the actual sender domain rather than the display name.',
-              'Never download unexpected attachments or reset passwords from emailed links.',
-            ],
-      limitations:
-        aiResult.data?.limitations ||
-        'Email header SPF/DKIM/DMARC records are not directly queried from raw mail servers here; scores are heuristic assessments.',
+          : copy.fallbacks.emailActions,
+      limitations: aiResult.data?.limitations || copy.fallbacks.emailLimitations,
       aiAnalysisAvailable: Boolean(aiResult.data),
       aiNotice: aiResult.error,
       emailDetails: emailHeuristics.details,
@@ -440,22 +447,23 @@ async function startServer() {
     res.json(report);
   });
 
-  app.post('/api/investigate/phone-upi', rateLimiter, async (req, res) => {
-    const input = typeof req.body?.input === 'string' ? req.body.input.trim() : '';
+  app.post('/api/investigate/phone', rateLimiter, async (req, res) => {
+    const phoneNumber = typeof req.body?.phoneNumber === 'string' ? req.body.phoneNumber.trim() : '';
     const contextText = typeof req.body?.contextText === 'string' ? req.body.contextText.trim() : '';
     const reportLanguage = normalizeLanguage(req.body?.reportLanguage);
     const autoDetectInputLanguage = req.body?.autoDetectInputLanguage !== false;
+    const copy = getServerCopy(reportLanguage);
 
-    if (!input || input.length < 3 || input.length > 3000) {
-      res.status(400).json({ error: 'Please enter a phone number, UPI ID, or payment request message.' });
+    if (!phoneNumber || phoneNumber.length < 3 || phoneNumber.length > 3000) {
+      res.status(400).json({ error: copy.errors.invalidPhone });
       return;
     }
 
-    const heuristics = runPhoneUpiHeuristics({ input, contextText });
-    const structuredContent = `Submitted Identifier/Text: ${input}\nAdditional Context: ${contextText}\nEntity Type: ${heuristics.details.entityKind}\nFormat Valid: ${heuristics.details.formatValid}`;
+    const heuristics = runPhoneHeuristics({ phoneNumber, contextText });
+    const structuredContent = `Submitted Phone / Context: ${phoneNumber}\nAdditional Context: ${contextText}\nEntity Type: ${heuristics.details.entityKind}\nFormat Valid: ${heuristics.details.formatValid}`;
 
     const aiResult = await analyzeWithGemini({
-      investigationType: 'phone_upi',
+      investigationType: 'phone',
       untrustedContent: structuredContent,
       heuristicSignals: heuristics.factors.map((f) => f.factor),
       reportLanguage,
@@ -466,47 +474,186 @@ async function startServer() {
       heuristicScore: heuristics.heuristicScore,
       heuristicFactors: heuristics.factors,
       aiScore: aiResult.data?.aiRiskScore,
+      reportLanguage,
     });
+
+    const localizedPhoneFactors = localizeScoreFactors(heuristics.factors, reportLanguage);
 
     const report: InvestigationReport = {
       id: makeInvestigationId(),
       timestamp: new Date().toISOString(),
-      type: 'phone_upi',
-      inputSummary: sanitizeSummary(input),
-      detectedLanguage: aiResult.data?.detectedLanguage || 'Auto-detected via pattern rules',
+      type: 'phone',
+      inputSummary: sanitizeSummary(phoneNumber),
+      detectedLanguage: aiResult.data?.detectedLanguage || copy.detectedLangs.autoPattern,
       reportLanguage,
       riskScore: finalScore,
       riskClassification: classifyRiskScore(finalScore),
       scamCategory:
         aiResult.data?.scamCategory ||
-        (finalScore >= 20 ? 'UPI fraud' : 'Legitimate / Low Threat'),
+        (finalScore >= 20 ? 'Vishing' : 'Legitimate / Low Threat'),
       confidenceLevel: aiResult.data?.confidenceLevel || (factors.length > 0 ? 'Moderate' : 'Low'),
       suspiciousPhrases: aiResult.data?.suspiciousPhrases || [],
       warningSigns:
         aiResult.data?.warningSigns?.length
           ? aiResult.data.warningSigns
-          : heuristics.factors.map((f) => `${f.factor}: ${f.detail}`),
+          : localizedPhoneFactors.map((f) => `${f.factor}: ${f.detail}`),
       scoreFactors: factors,
-      explanation:
-        aiResult.data?.explanation ||
-        'Pattern and format validation completed. Remember: entering your UPI PIN is ONLY for sending money, never for receiving funds.',
+      explanation: aiResult.data?.explanation || copy.fallbacks.phoneExplanation,
       evidence:
         aiResult.data?.evidence?.length
           ? aiResult.data.evidence
-          : heuristics.factors.map((f) => f.detail),
+          : localizedPhoneFactors.map((f) => f.detail),
       recommendedActions:
         aiResult.data?.recommendedActions?.length
           ? aiResult.data.recommendedActions
-          : [
-              'Never enter your UPI PIN or approve a collect request to receive money or refunds.',
-              'Verify customer care numbers only from your bank’s official app or the back of your card.',
-            ],
-      limitations:
-        aiResult.data?.limitations ||
-        'Pattern checks cannot verify whether an individual phone number or UPI handle is linked to an official law-enforcement fraud database.',
+          : copy.fallbacks.phoneActions,
+      limitations: aiResult.data?.limitations || copy.fallbacks.phoneLimitations,
       aiAnalysisAvailable: Boolean(aiResult.data),
       aiNotice: aiResult.error,
-      phoneUpiDetails: heuristics.details,
+      phoneDetails: {
+        ...heuristics.details,
+        patternNotice: copy.notices.phonePatternNotice,
+      },
+    };
+
+    res.json(report);
+  });
+
+  app.post('/api/investigate/qr', rateLimiter, async (req, res) => {
+    const decodedContent =
+      typeof req.body?.decodedContent === 'string' ? req.body.decodedContent.trim() : '';
+    const sourceRaw = req.body?.sourceMethod;
+    const sourceMethod: 'upload' | 'camera' | 'sample' =
+      sourceRaw === 'camera' || sourceRaw === 'sample' ? sourceRaw : 'upload';
+    const reportLanguage = normalizeLanguage(req.body?.reportLanguage);
+    const autoDetectInputLanguage = req.body?.autoDetectInputLanguage !== false;
+    const copy = getServerCopy(reportLanguage);
+
+    if (!decodedContent || decodedContent.length < 2 || decodedContent.length > 4000) {
+      res.status(400).json({ error: copy.errors.invalidQr });
+      return;
+    }
+
+    const heuristics = runQrHeuristics(decodedContent, sourceMethod);
+    const extraFactors = [...heuristics.factors];
+    let combinedHeuristicScore = heuristics.heuristicScore;
+    let attachedUrlDetails: InvestigationReport['urlDetails'];
+
+    if (heuristics.decodedUrl) {
+      const urlStruct = inspectUrlStructure(heuristics.decodedUrl);
+      const threatIntel = await checkOptionalThreatIntel(urlStruct.details.normalizedUrl, reportLanguage);
+      attachedUrlDetails = {
+        ...urlStruct.details,
+        httpsNote:
+          urlStruct.details.protocol === 'invalid'
+            ? copy.notices.malformedHttpsNote
+            : copy.notices.httpsNote,
+        threatIntel,
+      };
+      if (threatIntel.googleSafeBrowsing.flagged) {
+        combinedHeuristicScore = Math.min(95, combinedHeuristicScore + 40);
+        extraFactors.push({
+          factor: 'Google Safe Browsing Match',
+          weight: 40,
+          detail: `QR URL flagged for: ${threatIntel.googleSafeBrowsing.threats.join(', ')}`,
+        });
+      }
+      if ((threatIntel.virusTotal.maliciousCount ?? 0) > 0) {
+        combinedHeuristicScore = Math.min(95, combinedHeuristicScore + 35);
+        extraFactors.push({
+          factor: 'VirusTotal Malicious Detections',
+          weight: 35,
+          detail: threatIntel.virusTotal.note,
+        });
+      }
+    }
+
+    const structuredContent = [
+      `QR Source Method: ${sourceMethod}`,
+      `Detected QR Content Type: ${heuristics.details.contentType}`,
+      `Decoded QR Payload: ${decodedContent}`,
+      heuristics.decodedUrl ? `Extracted URL: ${heuristics.decodedUrl}` : '',
+      heuristics.details.paymentUri
+        ? `Parsed Payment URI: scheme=${heuristics.details.paymentUri.scheme}, payee=${heuristics.details.paymentUri.payeeAddress ?? 'n/a'}, name=${heuristics.details.paymentUri.payeeName ?? 'n/a'}, amount=${heuristics.details.paymentUri.amount ?? 'n/a'}, note=${heuristics.details.paymentUri.note ?? 'n/a'}`
+        : '',
+      heuristics.details.wifiDetails
+        ? `Parsed Wi-Fi: SSID=${heuristics.details.wifiDetails.ssid ?? 'n/a'}, encryption=${heuristics.details.wifiDetails.encryption ?? 'n/a'}`
+        : '',
+      heuristics.details.contactSummary
+        ? `Parsed Contact: ${heuristics.details.contactSummary}`
+        : '',
+    ]
+      .filter(Boolean)
+      .join('\n');
+
+    const aiResult = await analyzeWithGemini({
+      investigationType: 'qr',
+      untrustedContent: structuredContent.slice(0, 8000),
+      heuristicSignals: extraFactors.map((f) => `${f.factor}: ${f.detail}`),
+      reportLanguage,
+      autoDetectInputLanguage,
+    });
+
+    const { finalScore, factors } = combineHybridScore({
+      heuristicScore: combinedHeuristicScore,
+      heuristicFactors: extraFactors,
+      aiScore: aiResult.data?.aiRiskScore,
+      reportLanguage,
+    });
+
+    const localizedExtraFactors = localizeScoreFactors(extraFactors, reportLanguage);
+    const localizedQrType = translateQrContentTypeServer(heuristics.details.contentType, reportLanguage);
+
+    const fallbackCategory =
+      finalScore >= 20
+        ? heuristics.suspectedCategory !== 'Legitimate / Low Threat'
+          ? heuristics.suspectedCategory
+          : 'QR Code Phishing'
+        : 'Legitimate / Low Threat';
+
+    const report: InvestigationReport = {
+      id: makeInvestigationId(),
+      timestamp: new Date().toISOString(),
+      type: 'qr',
+      inputSummary: sanitizeSummary(`[${heuristics.details.contentType}] ${decodedContent}`),
+      detectedLanguage: aiResult.data?.detectedLanguage || copy.detectedLangs.qrTechnical,
+      reportLanguage,
+      riskScore: finalScore,
+      riskClassification: classifyRiskScore(finalScore),
+      scamCategory: aiResult.data?.scamCategory || fallbackCategory,
+      confidenceLevel: aiResult.data?.confidenceLevel || (extraFactors.length > 0 ? 'Moderate' : 'Low'),
+      suspiciousPhrases: aiResult.data?.suspiciousPhrases || [],
+      warningSigns:
+        aiResult.data?.warningSigns?.length
+          ? aiResult.data.warningSigns
+          : localizedExtraFactors.map((f) => `${f.factor}: ${f.detail}`),
+      scoreFactors: factors,
+      explanation:
+        aiResult.data?.explanation ||
+        formatTemplate(
+          extraFactors.length > 0
+            ? copy.fallbacks.qrExplanationWithFactors
+            : copy.fallbacks.qrExplanationClean,
+          { type: localizedQrType }
+        ),
+      evidence:
+        aiResult.data?.evidence?.length
+          ? aiResult.data.evidence
+          : localizedExtraFactors.length > 0
+            ? localizedExtraFactors.map((f) => f.detail)
+            : [formatTemplate(copy.fallbacks.qrDetectedTypeEvidence, { type: localizedQrType })],
+      recommendedActions:
+        aiResult.data?.recommendedActions?.length
+          ? aiResult.data.recommendedActions
+          : copy.fallbacks.qrActions,
+      limitations: aiResult.data?.limitations || copy.fallbacks.qrLimitations,
+      aiAnalysisAvailable: Boolean(aiResult.data),
+      aiNotice: aiResult.error,
+      qrDetails: {
+        ...heuristics.details,
+        safetyNotice: copy.notices.qrSafetyNotice,
+        urlDetails: attachedUrlDetails,
+      },
     };
 
     res.json(report);
@@ -515,6 +662,7 @@ async function startServer() {
   app.post('/api/cyberguard/chat', rateLimiter, async (req, res) => {
     const message = typeof req.body?.message === 'string' ? req.body.message.trim() : '';
     const language = normalizeLanguage(req.body?.language);
+    const copy = getServerCopy(language);
     const history = Array.isArray(req.body?.history)
       ? req.body.history
           .filter(
@@ -528,7 +676,7 @@ async function startServer() {
       : [];
 
     if (!message || message.length > 4000) {
-      res.status(400).json({ error: 'Please enter a question under 4000 characters.' });
+      res.status(400).json({ error: copy.errors.invalidChat });
       return;
     }
 

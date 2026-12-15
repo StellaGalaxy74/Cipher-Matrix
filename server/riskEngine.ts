@@ -1,6 +1,8 @@
 import type {
   EmailInspectionDetails,
-  PhoneUpiInspectionDetails,
+  PhoneInspectionDetails,
+  QrContentType,
+  QrInspectionDetails,
   RiskClassification,
   ScoreFactor,
   UrlInspectionDetails,
@@ -89,37 +91,6 @@ const PROTECTED_BRANDS = [
   'rbi',
   'npci',
 ];
-
-const KNOWN_INDIAN_UPI_HANDLES = new Set([
-  'okicici',
-  'okaxis',
-  'okhdfcbank',
-  'oksbi',
-  'ybl',
-  'ibl',
-  'axl',
-  'paytm',
-  'apl',
-  'upi',
-  'sbi',
-  'icici',
-  'hdfcbank',
-  'axisbank',
-  'kotak',
-  'barodampay',
-  'pnb',
-  'fbl',
-  'indus',
-  'federal',
-  'airtel',
-  'jio',
-  'postbank',
-  'pingpay',
-  'slice',
-  'fam',
-  'jupiteraxis',
-  'naviaxis',
-]);
 
 export function classifyRiskScore(score: number): RiskClassification {
   const clamped = Math.max(0, Math.min(100, Math.round(score)));
@@ -225,9 +196,9 @@ export function runMessageHeuristics(text: string): {
     {
       regex: /\b(upi|collect request|scan qr|receive money|enter pin to receive|gpay|phonepe|paytm|refund pending)\b|ಯುಪಿಐ|ಕ್ಯೂಆರ್|ಹಣ ಪಡೆಯಲು|यूपीआई|क्यूआर|पैसे पाने के लिए/i,
       weight: 20,
-      factor: 'Payment / UPI Collect Manipulation',
-      detail: 'References payment handles, QR codes, or PIN entry to receive money (a classic UPI reversal scam).',
-      categoryHint: 'UPI fraud',
+      factor: 'Payment Collect Manipulation',
+      detail: 'References payment handles, QR codes, or PIN entry to receive money (a classic payment reversal trap).',
+      categoryHint: 'Payment Fraud',
     },
     {
       regex: /\b(work from home|part[\s-]?time job|daily income|earn per day|telegram task|like and subscribe|registration fee|hr manager|selected for job)\b|ಮನೆಯಿಂದಲೇ ಕೆಲಸ|ಉದ್ಯೋಗ|पार्ट टाइम जॉब|घर बैठे कमाएं/i,
@@ -561,54 +532,26 @@ export function runEmailHeuristics(params: {
   };
 }
 
-export function runPhoneUpiHeuristics(params: {
-  input: string;
+export function runPhoneHeuristics(params: {
+  phoneNumber: string;
   contextText: string;
 }): {
-  details: PhoneUpiInspectionDetails;
+  details: PhoneInspectionDetails;
   heuristicScore: number;
   factors: ScoreFactor[];
 } {
-  const raw = params.input.trim();
+  const raw = params.phoneNumber.trim();
   const combined = `${raw}\n${params.contextText}`.trim();
   const factors: ScoreFactor[] = [];
   let score = 0;
 
-  // Detect UPI ID pattern: handle@psp
-  const upiMatch = raw.match(/^([a-zA-Z0-9._-]{2,256})@([a-zA-Z]{2,64})$/);
-  // Detect phone number pattern
   const digitsOnly = raw.replace(/[\s()-]/g, '');
   const isPhoneCandidate = /^\+?\d{7,15}$/.test(digitsOnly);
 
-  let entityKind: 'phone' | 'upi' | 'payment_message' = 'payment_message';
+  let entityKind: 'phone' | 'call_context' = 'call_context';
   let formatValid = false;
-  let parsedHandle: string | undefined;
-  let pspProvider: string | undefined;
 
-  if (upiMatch) {
-    entityKind = 'upi';
-    parsedHandle = upiMatch[1].toLowerCase();
-    pspProvider = upiMatch[2].toLowerCase();
-    formatValid = KNOWN_INDIAN_UPI_HANDLES.has(pspProvider) || /^[a-z]{2,15}$/.test(pspProvider);
-
-    if (!KNOWN_INDIAN_UPI_HANDLES.has(pspProvider)) {
-      score += 14;
-      factors.push({
-        factor: 'Uncommon UPI PSP Handle',
-        weight: 14,
-        detail: `The handle "@${pspProvider}" is not among the most common Indian bank PSP suffixes; verify carefully.`,
-      });
-    }
-
-    if (/(helpdesk|support|customercare|refund|lottery|prize|cashback|verify|kyc|officer|police|cbi)/i.test(parsedHandle)) {
-      score += 30;
-      factors.push({
-        factor: 'Impersonation Keywords in UPI Handle',
-        weight: 30,
-        detail: 'The UPI prefix contains support, refund, prize, or authority keywords frequently abused in impersonation.',
-      });
-    }
-  } else if (isPhoneCandidate) {
+  if (isPhoneCandidate) {
     entityKind = 'phone';
     const indianMobile = /^(\+91|91|0)?[6-9]\d{9}$/.test(digitsOnly);
     const tollFree1800 = /^(1800|1860)\d{6,7}$/.test(digitsOnly);
@@ -619,21 +562,21 @@ export function runPhoneUpiHeuristics(params: {
       factors.push({
         factor: 'Non-Standard Phone Number Format',
         weight: 16,
-        detail: 'Number does not match standard E.164 or Indian 10-digit numbering format.',
+        detail: 'Number does not match standard E.164, toll-free, or Indian 10-digit numbering format.',
       });
     }
 
-    if (/(helpline|customer care|refund|kyc|electricity|disconnection|courier)/i.test(params.contextText)) {
-      score += 22;
+    if (/(helpline|customer care|refund|kyc|electricity|disconnection|courier|police|cbi|customs|arrest|parcel)/i.test(params.contextText)) {
+      score += 24;
       factors.push({
-        factor: 'Unsolicited Customer Care / Disconnection Context',
-        weight: 22,
-        detail: 'Number is paired with customer care, refund, or service disconnection claims.',
+        factor: 'Unsolicited Helpline or Authority Pretext',
+        weight: 24,
+        detail: 'Number is paired with customer care, refund, disconnection, or authority impersonation claims.',
       });
     }
   } else {
-    entityKind = 'payment_message';
-    formatValid = raw.length >= 6;
+    entityKind = 'call_context';
+    formatValid = raw.length >= 4;
   }
 
   const msgHeuristics = runMessageHeuristics(combined);
@@ -647,12 +590,314 @@ export function runPhoneUpiHeuristics(params: {
       entityKind,
       submittedValue: raw,
       formatValid,
-      parsedHandle,
-      pspProvider,
       patternNotice:
-        'Pattern-based risk indicators identify suspicious wording or impersonation cues only. They do NOT represent an official registry lookup or verify criminal identity.',
+        'Pattern-based risk indicators identify suspicious wording or impersonation cues only. They do NOT query private telecom registries or verify criminal identity.',
     },
     heuristicScore: Math.min(95, score),
     factors,
+  };
+}
+
+function unescapeQrWifiField(val: string): string {
+  return val.replace(/\\([\\;,:"])/g, '$1');
+}
+
+function parseQrWifiPayload(raw: string): { ssid?: string; encryption?: string; hidden?: boolean } {
+  const body = raw.replace(/^WIFI:/i, '');
+  const fields: Record<string, string> = {};
+  let token = '';
+  let escaped = false;
+
+  for (let i = 0; i < body.length; i++) {
+    const ch = body[i];
+    if (escaped) {
+      token += ch;
+      escaped = false;
+      continue;
+    }
+    if (ch === '\\') {
+      token += ch;
+      escaped = true;
+      continue;
+    }
+    if (ch === ';') {
+      const idx = token.indexOf(':');
+      if (idx > 0) {
+        const key = token.slice(0, idx).toUpperCase();
+        const val = unescapeQrWifiField(token.slice(idx + 1));
+        fields[key] = val;
+      }
+      token = '';
+    } else {
+      token += ch;
+    }
+  }
+
+  return {
+    ssid: fields.S || undefined,
+    encryption: fields.T || 'nopass',
+    hidden: fields.H ? fields.H.toLowerCase() === 'true' : undefined,
+  };
+}
+
+function parseUpiUri(raw: string): {
+  scheme: string;
+  payeeAddress?: string;
+  payeeName?: string;
+  amount?: string;
+  currency?: string;
+  note?: string;
+} {
+  let queryStr = '';
+  const qIndex = raw.indexOf('?');
+  if (qIndex >= 0) {
+    queryStr = raw.slice(qIndex + 1);
+  }
+  const params = new URLSearchParams(queryStr);
+  return {
+    scheme: 'upi',
+    payeeAddress: params.get('pa') || undefined,
+    payeeName: params.get('pn') || undefined,
+    amount: params.get('am') || undefined,
+    currency: params.get('cu') || undefined,
+    note: params.get('tn') || undefined,
+  };
+}
+
+function parseVCardOrMeCard(raw: string): string {
+  if (/^BEGIN:VCARD/i.test(raw)) {
+    const fn = raw.match(/^FN:(.*)$/im)?.[1]?.trim();
+    const org = raw.match(/^ORG:(.*)$/im)?.[1]?.trim();
+    const tel = raw.match(/^TEL[^:]*:(.*)$/im)?.[1]?.trim();
+    const email = raw.match(/^EMAIL[^:]*:(.*)$/im)?.[1]?.trim();
+    return [fn && `Name: ${fn}`, org && `Org: ${org}`, tel && `Tel: ${tel}`, email && `Email: ${email}`]
+      .filter(Boolean)
+      .join(' · ') || 'vCard Contact Record';
+  }
+  const name = raw.match(/N:([^;]+)/i)?.[1]?.trim();
+  const tel = raw.match(/TEL:([^;]+)/i)?.[1]?.trim();
+  const email = raw.match(/EMAIL:([^;]+)/i)?.[1]?.trim();
+  return [name && `Name: ${name}`, tel && `Tel: ${tel}`, email && `Email: ${email}`]
+    .filter(Boolean)
+    .join(' · ') || 'MECARD Contact Record';
+}
+
+export function runQrHeuristics(
+  decodedContent: string,
+  sourceMethod: 'upload' | 'camera' | 'sample'
+): {
+  details: QrInspectionDetails;
+  heuristicScore: number;
+  factors: ScoreFactor[];
+  decodedUrl?: string;
+  suspectedCategory: string;
+} {
+  const raw = decodedContent.trim();
+  const factors: ScoreFactor[] = [];
+  let score = 0;
+  let contentType: QrContentType = 'Plain Text';
+  let decodedUrl: string | undefined;
+  let paymentUri: QrInspectionDetails['paymentUri'];
+  let wifiDetails: QrInspectionDetails['wifiDetails'];
+  let contactSummary: string | undefined;
+  let suspectedCategory = 'Legitimate / Low Threat';
+
+  const safetyNotice =
+    'Decoded content is displayed strictly as plain text. CIPHER MATRIX never opens QR links or initiates payments automatically.';
+
+  if (/^upi:\/\/pay/i.test(raw) || /^upi:\/\//i.test(raw)) {
+    contentType = 'UPI Payment URI';
+    paymentUri = parseUpiUri(raw);
+    const combinedPaymentText = [
+      paymentUri.payeeAddress,
+      paymentUri.payeeName,
+      paymentUri.note,
+    ]
+      .filter(Boolean)
+      .join(' ');
+
+    if (
+      /(refund|cashback|reward|prize|lottery|claim|kyc|helpdesk|support|verify|police|cbi|tax|fine)/i.test(
+        combinedPaymentText
+      )
+    ) {
+      score += 42;
+      suspectedCategory = 'Payment Fraud';
+      factors.push({
+        factor: 'Deceptive Payment URI Context',
+        weight: 42,
+        detail:
+          'QR payment URI embeds refund, cashback, prize, or support keywords—remember scanning a payment QR only SENDS money, never receives funds.',
+      });
+    }
+
+    if (paymentUri.amount) {
+      const numericAmt = Number(paymentUri.amount);
+      if (!Number.isNaN(numericAmt) && numericAmt > 0) {
+        score += 12;
+        factors.push({
+          factor: 'Pre-Filled Payment Amount Request',
+          weight: 12,
+          detail: `QR code encodes a fixed outgoing transfer request of ${paymentUri.currency || 'INR'} ${paymentUri.amount}. Verify payee before authorizing.`,
+        });
+      }
+      if (!Number.isNaN(numericAmt) && numericAmt >= 10000) {
+        score += 14;
+        factors.push({
+          factor: 'High-Value Pre-Filled Payment',
+          weight: 14,
+          detail: `Encodes a high pre-filled transfer amount (${paymentUri.amount}); confirm this is not an unexpected payment redirection.`,
+        });
+        suspectedCategory = 'Payment Fraud';
+      }
+    }
+
+    if (!paymentUri.payeeAddress || !paymentUri.payeeAddress.includes('@')) {
+      score += 24;
+      factors.push({
+        factor: 'Malformed or Incomplete Payment Payee Address',
+        weight: 24,
+        detail: 'Payment URI is missing a clear payee identifier (pa parameter).',
+      });
+      suspectedCategory = 'Payment Fraud';
+    }
+  } else if (/^(https?:\/\/|www\.)/i.test(raw)) {
+    const urlInspection = inspectUrlStructure(raw);
+    decodedUrl = urlInspection.details.normalizedUrl;
+
+    const isPaymentUrl =
+      /(\/pay\b|\/checkout|\/invoice|\/upi|payment|razorpay|cashfree|paytm|phonepe|gpay|paypal|collect)/i.test(
+        raw
+      );
+    contentType = isPaymentUrl ? 'Payment Link' : 'URL';
+    score += urlInspection.heuristicScore;
+    factors.push(...urlInspection.factors);
+
+    if (urlInspection.details.isShortener) {
+      score += 10;
+      factors.push({
+        factor: 'Hidden Destination via QR Shortlink',
+        weight: 10,
+        detail: 'QR codes already obscure URLs visually; combining a QR code with a URL shortener completely hides the final destination.',
+      });
+    }
+
+    if (isPaymentUrl && urlInspection.heuristicScore >= 20) {
+      score += 14;
+      factors.push({
+        factor: 'Suspicious Payment Redirection Link',
+        weight: 14,
+        detail: 'QR points to a payment or checkout link showing structural anomalies or unverified domain cues.',
+      });
+      suspectedCategory = 'Payment Fraud';
+    } else if (score >= 20) {
+      suspectedCategory = 'QR Code Phishing';
+    }
+  } else if (/^(bitcoin:|ethereum:|solana:|litecoin:)/i.test(raw)) {
+    contentType = 'Payment Link';
+    const scheme = raw.split(':')[0].toLowerCase();
+    paymentUri = {
+      scheme,
+      payeeAddress: raw.slice(scheme.length + 1).split('?')[0],
+    };
+    score += 22;
+    suspectedCategory = 'Payment Fraud';
+    factors.push({
+      factor: 'Irreversible Cryptocurrency Payment QR',
+      weight: 22,
+      detail: `Encodes a ${scheme} wallet transfer address; crypto transfers cannot be reversed if sent to an impersonator.`,
+    });
+  } else if (/^WIFI:/i.test(raw)) {
+    contentType = 'Wi-Fi Credentials';
+    wifiDetails = parseQrWifiPayload(raw);
+    const enc = (wifiDetails.encryption || 'nopass').toUpperCase();
+    if (enc === 'NOPASS' || enc === 'NONE') {
+      score += 32;
+      suspectedCategory = 'QR Code Phishing';
+      factors.push({
+        factor: 'Unencrypted Open Wi-Fi Network QR',
+        weight: 32,
+        detail: 'Connects devices to an open Wi-Fi network without encryption, exposing unencrypted traffic to interception.',
+      });
+    } else if (enc === 'WEP') {
+      score += 25;
+      suspectedCategory = 'QR Code Phishing';
+      factors.push({
+        factor: 'Obsolete WEP Wi-Fi Encryption',
+        weight: 25,
+        detail: 'WEP encryption is broken and unsafe for sensitive logins or banking.',
+      });
+    }
+    if (wifiDetails.ssid && /(bank|kyc|free[\s_-]?gov|otp|login|support|airtel|jio[\s_-]?free)/i.test(wifiDetails.ssid)) {
+      score += 22;
+      suspectedCategory = 'QR Code Phishing';
+      factors.push({
+        factor: 'Suspicious Public Wi-Fi SSID Name',
+        weight: 22,
+        detail: `Network name "${wifiDetails.ssid}" resembles an unverified public or brand lure hotspot.`,
+      });
+    }
+  } else if (/^(BEGIN:VCARD|MECARD:)/i.test(raw)) {
+    contentType = 'Contact Details';
+    contactSummary = parseVCardOrMeCard(raw);
+    const embeddedLinks = extractUrls(raw);
+    if (embeddedLinks.length > 0) {
+      decodedUrl = inspectUrlStructure(embeddedLinks[0]).details.normalizedUrl;
+      const urlCheck = inspectUrlStructure(embeddedLinks[0]);
+      if (urlCheck.heuristicScore >= 20) {
+        score += urlCheck.heuristicScore;
+        factors.push(...urlCheck.factors);
+        suspectedCategory = 'QR Code Phishing';
+      }
+    }
+    const msgCheck = runMessageHeuristics(raw);
+    if (msgCheck.heuristicScore > 0) {
+      score += msgCheck.heuristicScore;
+      factors.push(...msgCheck.factors);
+      suspectedCategory = 'QR Code Phishing';
+    }
+  } else if (/^(tel:|mailto:|sms:|smsto:|geo:)/i.test(raw)) {
+    contentType = 'Communication Action';
+    const msgCheck = runMessageHeuristics(raw);
+    if (msgCheck.heuristicScore > 0) {
+      score += msgCheck.heuristicScore;
+      factors.push(...msgCheck.factors);
+      suspectedCategory = msgCheck.suspectedCategory;
+    } else if (/^(sms:|smsto:)/i.test(raw)) {
+      score += 18;
+      factors.push({
+        factor: 'Pre-Composed SMS Trigger QR',
+        weight: 18,
+        detail: 'Scanning triggers a pre-filled SMS action—review recipient and message text carefully before sending.',
+      });
+    }
+  } else {
+    contentType = 'Plain Text';
+    const msgCheck = runMessageHeuristics(raw);
+    score += msgCheck.heuristicScore;
+    factors.push(...msgCheck.factors);
+    if (msgCheck.detectedLinks.length > 0) {
+      decodedUrl = inspectUrlStructure(msgCheck.detectedLinks[0]).details.normalizedUrl;
+    }
+    if (msgCheck.heuristicScore >= 20) {
+      suspectedCategory = msgCheck.suspectedCategory;
+    }
+  }
+
+  return {
+    details: {
+      decodedContent: raw,
+      contentType,
+      sourceMethod,
+      decodedUrl,
+      paymentUri,
+      wifiDetails,
+      contactSummary,
+      safetyNotice,
+    },
+    heuristicScore: Math.min(95, score),
+    factors,
+    decodedUrl,
+    suspectedCategory,
   };
 }

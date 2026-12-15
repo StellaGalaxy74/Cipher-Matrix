@@ -1,15 +1,18 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Award, BookOpen, CheckCircle2, HelpCircle, RotateCcw, XCircle } from 'lucide-react';
-import type { TranslationDictionary } from '../i18n/types';
+import type { LearningTopic, QuizQuestion } from '../i18n';
 
-export function LearningCenterView({ t }: { t: TranslationDictionary }) {
+export function LearningCenterView() {
+  const { t } = useTranslation();
   const [tab, setTab] = useState<'guides' | 'quiz'>('guides');
   const [currentIdx, setCurrentIdx] = useState(0);
   const [selectedOption, setSelectedOption] = useState<number | null>(null);
   const [score, setScore] = useState(0);
   const [finished, setFinished] = useState(false);
 
-  const questions = t.learning.questions;
+  const topics = t('learning.topics', { returnObjects: true }) as LearningTopic[];
+  const questions = t('learning.questions', { returnObjects: true }) as QuizQuestion[];
   const activeQuestion = questions[currentIdx];
 
   const handleSelectOption = (optIdx: number) => {
@@ -38,11 +41,11 @@ export function LearningCenterView({ t }: { t: TranslationDictionary }) {
 
   return (
     <div className="space-y-6">
-      <div className="rounded-xl border border-slate-200 dark:border-[#164A70] bg-white/92 dark:bg-[#0A1930]/86 backdrop-blur-md p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 shadow-[0_0_24px_rgba(0,191,255,0.08)]">
+      <div className="rounded-xl border border-slate-200 dark:border-[#164A70] bg-white/88 dark:bg-[#0A1930]/65 backdrop-blur-md p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 shadow-[0_0_24px_rgba(0,191,255,0.08)]">
         <div>
-          <h2 className="text-xl font-bold cyber-heading">{t.learning.title}</h2>
+          <h2 className="text-xl font-bold cyber-heading">{t('learning.title')}</h2>
           <p className="text-sm text-slate-600 dark:text-[#9CB8D0] mt-0.5">
-            {t.learning.subtitle}
+            {t('learning.subtitle')}
           </p>
         </div>
 
@@ -57,7 +60,7 @@ export function LearningCenterView({ t }: { t: TranslationDictionary }) {
             }`}
           >
             <BookOpen className="w-3.5 h-3.5" />
-            {t.learning.guidesTab}
+            {t('learning.guidesTab')}
           </button>
           <button
             type="button"
@@ -69,17 +72,17 @@ export function LearningCenterView({ t }: { t: TranslationDictionary }) {
             }`}
           >
             <HelpCircle className="w-3.5 h-3.5" />
-            {t.learning.quizTab}
+            {t('learning.quizTab')}
           </button>
         </div>
       </div>
 
       {tab === 'guides' ? (
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-          {t.learning.topics.map((topic) => (
+          {topics.map((topic) => (
             <article
               key={topic.id}
-              className="rounded-xl border border-slate-200 dark:border-[#164A70] hover:border-[#00BFFF]/70 bg-white/92 dark:bg-[#0A1930]/86 backdrop-blur-md p-5 space-y-3 transition-colors"
+              className="rounded-xl border border-slate-200 dark:border-[#164A70] hover:border-[#00BFFF]/70 bg-white/88 dark:bg-[#0A1930]/65 backdrop-blur-md p-5 space-y-3 transition-colors"
             >
               <h3 className="text-base font-bold text-sky-700 dark:text-[#8BE8FF]">
                 {topic.title}
@@ -99,13 +102,13 @@ export function LearningCenterView({ t }: { t: TranslationDictionary }) {
           ))}
         </div>
       ) : (
-        <div className="rounded-xl border border-slate-200 dark:border-[#164A70] bg-white/92 dark:bg-[#0A1930]/86 backdrop-blur-md p-6 max-w-3xl space-y-5 shadow-[0_0_24px_rgba(0,191,255,0.08)]">
+        <div className="rounded-xl border border-slate-200 dark:border-[#164A70] bg-white/88 dark:bg-[#0A1930]/65 backdrop-blur-md p-6 max-w-3xl space-y-5 shadow-[0_0_24px_rgba(0,191,255,0.08)]">
           {finished ? (
             <div className="py-6 text-center space-y-4">
               <Award className="w-12 h-12 text-[#00E5FF] mx-auto" />
               <div className="space-y-1">
                 <div className="text-xs uppercase tracking-wider text-slate-500 dark:text-[#9CB8D0]">
-                  {t.learning.scoreLabel}
+                  {t('learning.scoreLabel')}
                 </div>
                 <div className="text-4xl font-bold font-mono tabular-nums text-sky-700 dark:text-[#00E5FF]">
                   {score} / {questions.length}
@@ -113,8 +116,8 @@ export function LearningCenterView({ t }: { t: TranslationDictionary }) {
               </div>
               <p className="text-sm text-slate-700 dark:text-[#9CB8D0] max-w-md mx-auto">
                 {score >= Math.ceil(questions.length * 0.6)
-                  ? t.learning.quizSummaryPass
-                  : t.learning.quizSummaryReview}
+                  ? t('learning.quizSummaryPass')
+                  : t('learning.quizSummaryReview')}
               </p>
               <button
                 type="button"
@@ -122,7 +125,7 @@ export function LearningCenterView({ t }: { t: TranslationDictionary }) {
                 className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#1677FF] hover:bg-[#0095E8] text-white text-sm font-semibold transition-all shadow-[0_0_14px_rgba(0,191,255,0.28)]"
               >
                 <RotateCcw className="w-4 h-4" />
-                {t.learning.retryQuiz}
+                {t('learning.retryQuiz')}
               </button>
             </div>
           ) : (
@@ -130,14 +133,15 @@ export function LearningCenterView({ t }: { t: TranslationDictionary }) {
               <div className="flex items-center justify-between gap-4 pb-3 border-b border-slate-200 dark:border-[#164A70]/70">
                 <div>
                   <h3 className="text-base font-bold text-slate-900 dark:text-white">
-                    {t.learning.quizTitle}
+                    {t('learning.quizTitle')}
                   </h3>
                   <p className="text-xs text-slate-500 dark:text-[#9CB8D0]">
-                    {t.learning.quizSubtitle}
+                    {t('learning.quizSubtitle')}
                   </p>
                 </div>
                 <div className="text-xs font-mono tabular-nums text-sky-700 dark:text-[#00E5FF] shrink-0">
-                  {t.learning.questionLabel} {currentIdx + 1} {t.learning.ofLabel} {questions.length}
+                  {t('learning.questionLabel')} {currentIdx + 1} {t('learning.ofLabel')}{' '}
+                  {questions.length}
                 </div>
               </div>
 
@@ -197,8 +201,8 @@ export function LearningCenterView({ t }: { t: TranslationDictionary }) {
                     className="px-5 py-2.5 rounded-lg bg-[#1677FF] hover:bg-[#0095E8] text-white text-sm font-semibold transition-all shadow-[0_0_14px_rgba(0,191,255,0.28)]"
                   >
                     {currentIdx + 1 < questions.length
-                      ? t.learning.nextQuestion
-                      : t.learning.finishQuiz}
+                      ? t('learning.nextQuestion')
+                      : t('learning.finishQuiz')}
                   </button>
                 </div>
               )}
