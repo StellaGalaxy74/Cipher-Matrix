@@ -156,7 +156,7 @@
     "systemStatusTitle": "सिस्टम स्थिति",
     "systemComponents": {
       "frontend": "फ़्रंटएंड एप्लिकेशन",
-      "geminiApi": "Gemini AI कनेक्शन",
+      "aiConnection": "मल्टी-प्रोवाइडर AI इंजन",
       "database": "स्थानीय जांच संग्रह",
       "binaryAnimation": "बाइनरी रेन इंजन",
       "investigationEngine": "हाइब्रिड जोखिम इंजन"
@@ -217,8 +217,19 @@
     "lookalike": "ब्रांड समरूपता जांच",
     "yesHttps": "हाँ (HTTPS)",
     "noHttp": "नहीं (HTTP)",
-    "googleSafeBrowsing": "Google Safe Browsing",
+    "openPhish": "OpenPhish फ़ीड",
+    "urlhaus": "URLhaus (abuse.ch)",
+    "abuseIpDb": "AbuseIPDB",
+    "alienVaultOtx": "AlienVault OTX",
     "virusTotal": "VirusTotal",
+    "intelSafetyNote": "नोट: अनुपलब्ध, छोड़ी गई या अनकॉन्फ़िगर की गई जांच कभी यह साबित नहीं करती कि कोई URL या IP सुरक्षित है।",
+    "intelStatusLabels": {
+      "flagged": "चिह्नित",
+      "clean": "कोई मिलान नहीं",
+      "unavailable": "अनुपलब्ध",
+      "not_configured": "कॉन्फ़िगर नहीं है",
+      "skipped": "छोड़ा गया"
+    },
     "samplesLabel": "नमूना URL",
     "samplePhishing": "ब्रांड जैसा फ़िशिंग लिंक",
     "sampleIp": "रॉ IP लॉगिन लिंक",
@@ -325,8 +336,12 @@
     "recommendedActions": "अनुशंसित सुरक्षा कदम",
     "limitationsTitle": "दायरा और सीमाएं",
     "heuristicNote": "ह्यूरिस्टिक स्कोर विवरण (0–100)",
-    "aiActive": "Gemini AI बहुभाषी विश्लेषण सक्रिय",
-    "aiFallback": "ह्यूरिस्टिक पैटर्न मोड (पूर्ण AI के लिए GEMINI_API_KEY कॉन्फ़िगर करें)",
+    "aiActive": "मल्टी-प्रोवाइडर निःशुल्क AI बहुभाषी विश्लेषण सक्रिय",
+    "aiFallback": "ह्यूरिस्टिक पैटर्न मोड (पूर्ण AI के लिए GROQ_API_KEY या निःशुल्क AI प्रदाता कॉन्फ़िगर करें)",
+    "verifiedIntelLabel": "सत्यापित बाहरी खतरा खुफिया जानकारी",
+    "heuristicFindingsLabel": "ह्यूरिस्टिक निष्कर्ष",
+    "aiGeneratedLabel": "AI-जनित स्पष्टीकरण",
+    "aiConfidenceDisclaimer": "AI मूल्यांकन विश्वास स्तर भाषा-मॉडल के आकलन को दर्शाता है, किसी सत्यापित बाहरी खतरा-खुफिया मिलान को नहीं।",
     "noSuspiciousPhrases": "इस सबमिशन से कोई स्पष्ट भ्रामक वाक्यांश नहीं मिला।"
   },
   "cyberGuard": {
@@ -380,8 +395,8 @@
     "emptyTitle": "कोई सक्रिय सुरक्षा अलर्ट नहीं",
     "emptyDesc": "उच्च-जोखिम पहचान और महत्वपूर्ण सिस्टम सूचनाएं यहाँ स्वतः दिखाई देंगी।",
     "newBadge": "नया",
-    "healthOnlineMsg": "हाइब्रिड ह्यूरिस्टिक और Gemini AI बहुभाषी जांच इंजन ऑनलाइन हैं।",
-    "healthFallbackMsg": "बैकएंड नियम-आधारित ह्यूरिस्टिक मोड में ऑनलाइन है। पूर्ण Gemini AI विश्लेषण के लिए सर्वर में GEMINI_API_KEY कॉन्फ़िगर करें।",
+    "healthOnlineMsg": "हाइब्रिड ह्यूरिस्टिक और मल्टी-प्रोवाइडर निःशुल्क AI बहुभाषी जांच इंजन ऑनलाइन हैं।",
+    "healthFallbackMsg": "बैकएंड नियम-आधारित ह्यूरिस्टिक मोड में ऑनलाइन है। पूर्ण AI विश्लेषण के लिए सर्वर में GROQ_API_KEY कॉन्फ़िगर करें।",
     "backendUnreachable": "बैकएंड अनुपलब्ध है"
   },
   "help": {

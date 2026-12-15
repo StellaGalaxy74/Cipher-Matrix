@@ -156,7 +156,7 @@
     "systemStatusTitle": "సిస్టమ్ స్థితి",
     "systemComponents": {
       "frontend": "ఫ్రంట్‌ఎండ్ అప్లికేషన్",
-      "geminiApi": "Gemini AI కనెక్షన్",
+      "aiConnection": "మల్టీ-ప్రొవైడర్ AI ఇంజిన్",
       "database": "స్థానిక దర్యాప్తు నిల్వ",
       "binaryAnimation": "బైనరీ రెయిన్ ఇంజిన్",
       "investigationEngine": "హైబ్రిడ్ రిస్క్ ఇంజిన్"
@@ -217,8 +217,19 @@
     "lookalike": "నకిలీ బ్రాండ్ తనిఖీ",
     "yesHttps": "అవును (HTTPS)",
     "noHttp": "కాదు (HTTP)",
-    "googleSafeBrowsing": "Google Safe Browsing",
+    "openPhish": "OpenPhish ఫీడ్",
+    "urlhaus": "URLhaus (abuse.ch)",
+    "abuseIpDb": "AbuseIPDB",
+    "alienVaultOtx": "AlienVault OTX",
     "virusTotal": "VirusTotal",
+    "intelSafetyNote": "గమనిక: అందుబాటులో లేని, దాటవేయబడిన లేదా కాన్ఫిగర్ చేయని తనిఖీ URL లేదా IP సురక్షితమని ఎప్పుడూ నిరూపించదు.",
+    "intelStatusLabels": {
+      "flagged": "గుర్తించబడింది",
+      "clean": "సరిపోలిక లేదు",
+      "unavailable": "అందుబాటులో లేదు",
+      "not_configured": "కాన్ఫిగర్ చేయలేదు",
+      "skipped": "దాటవేయబడింది"
+    },
     "samplesLabel": "నమూనా URLలు",
     "samplePhishing": "నకిలీ బ్రాండ్ ఫిషింగ్",
     "sampleIp": "రా IP లాగిన్ లింక్",
@@ -325,8 +336,12 @@
     "recommendedActions": "సిఫార్సు చేసిన భద్రతా చర్యలు",
     "limitationsTitle": "పరిధి & పరిమితులు",
     "heuristicNote": "హ్యూరిస్టిక్ స్కోరు విభజన (0–100)",
-    "aiActive": "Gemini AI బహుభాషా విశ్లేషణ సక్రియంగా ఉంది",
-    "aiFallback": "హ్యూరిస్టిక్ నమూనా మోడ్ (పూర్తి AI కోసం GEMINI_API_KEY కాన్ఫిగర్ చేయండి)",
+    "aiActive": "మల్టీ-ప్రొవైడర్ ఉచిత AI బహుభాషా విశ్లేషణ సక్రియంగా ఉంది",
+    "aiFallback": "హ్యూరిస్టిక్ నమూనా మోడ్ (పూర్తి AI కోసం GROQ_API_KEY లేదా ఉచిత AI ప్రొవైడర్‌ను కాన్ఫిగర్ చేయండి)",
+    "verifiedIntelLabel": "ధృవీకరించబడిన బాహ్య ముప్పు నిఘా",
+    "heuristicFindingsLabel": "హ్యూరిస్టిక్ ఫలితాలు",
+    "aiGeneratedLabel": "AI-రూపొందించిన వివరణ",
+    "aiConfidenceDisclaimer": "AI అంచనా విశ్వాసం భాషా-నమూనా అంచనాను చూపుతుంది, ధృవీకరించబడిన బాహ్య ముప్పు నిఘా సరిపోలికను కాదు.",
     "noSuspiciousPhrases": "ఈ సమర్పణ నుండి స్పష్టమైన మోసపూరిత పదబంధాలు ఏవీ గుర్తించబడలేదు."
   },
   "cyberGuard": {
@@ -380,8 +395,8 @@
     "emptyTitle": "క్రియాశీల భద్రతా హెచ్చరికలు లేవు",
     "emptyDesc": "అధిక-ప్రమాద గుర్తింపులు మరియు ముఖ్యమైన సిస్టమ్ నోటిఫికేషన్లు స్వయంచాలకంగా ఇక్కడ కనిపిస్తాయి.",
     "newBadge": "కొత్తది",
-    "healthOnlineMsg": "హైబ్రిడ్ హ్యూరిస్టిక్ మరియు Gemini AI బహుభాషా దర్యాప్తు ఇంజిన్‌లు ఆన్‌లైన్‌లో ఉన్నాయి.",
-    "healthFallbackMsg": "బ్యాకెండ్ నియమ-ఆధారిత హ్యూరిస్టిక్ మోడ్‌లో ఆన్‌లైన్‌లో ఉంది. పూర్తి Gemini AI విశ్లేషణ కోసం సర్వర్‌లో GEMINI_API_KEY కాన్ఫిగర్ చేయండి.",
+    "healthOnlineMsg": "హైబ్రిడ్ హ్యూరిస్టిక్ మరియు మల్టీ-ప్రొవైడర్ ఉచిత AI బహుభాషా దర్యాప్తు ఇంజిన్‌లు ఆన్‌లైన్‌లో ఉన్నాయి.",
+    "healthFallbackMsg": "బ్యాకెండ్ నియమ-ఆధారిత హ్యూరిస్టిక్ మోడ్‌లో ఆన్‌లైన్‌లో ఉంది. పూర్తి AI విశ్లేషణ కోసం సర్వర్‌లో GROQ_API_KEY కాన్ఫిగర్ చేయండి.",
     "backendUnreachable": "బ్యాకెండ్ అందుబాటులో లేదు"
   },
   "help": {

@@ -6,6 +6,7 @@ import type {
   InvestigationReport,
   LanguageCode,
   ScoreFactor,
+  ThreatIntelBundle,
 } from './src/types/investigation.ts';
 import {
   classifyRiskScore,
@@ -16,11 +17,16 @@ import {
   runQrHeuristics,
 } from './server/riskEngine.ts';
 import {
-  analyzeWithGemini,
+  analyzeWithAiProviders,
   askCyberGuardAI,
-  isGeminiConfigured,
+  getConfiguredAiProviders,
+  isAiConfigured,
   LANGUAGE_NAMES,
-} from './server/geminiService.ts';
+} from './server/aiProviderManager.ts';
+import {
+  getThreatIntelHealth,
+  runThreatIntelligenceChecks,
+} from './server/threatIntelService.ts';
 import {
   formatTemplate,
   getServerCopy,
@@ -81,94 +87,66 @@ function rateLimiter(req: express.Request, res: express.Response, next: express.
   next();
 }
 
-async function checkOptionalThreatIntel(urlToCheck: string, lang: LanguageCode) {
-  const gsbKey = process.env.GOOGLE_SAFE_BROWSING_API_KEY;
-  const vtKey = process.env.VIRUSTOTAL_API_KEY;
-  const copy = getServerCopy(lang);
+function evaluateThreatIntelBundle(threatIntel: ThreatIntelBundle): {
+  extraScore: number;
+  extraFactors: ScoreFactor[];
+  aiSignals: string[];
+} {
+  let extraScore = 0;
+  const extraFactors: ScoreFactor[] = [];
+  const aiSignals: string[] = [];
 
-  const googleSafeBrowsing = {
-    configured: Boolean(gsbKey),
-    checked: false,
-    flagged: false,
-    threats: [] as string[],
-    note: gsbKey ? copy.notices.gsbChecked : copy.notices.gsbNotConfigured,
-  };
-
-  if (gsbKey) {
-    try {
-      const resp = await fetch(
-        `https://safebrowsing.googleapis.com/v4/threatMatches:find?key=${encodeURIComponent(gsbKey)}`,
-        {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            client: { clientId: 'cipher-matrix', clientVersion: '1.0.0' },
-            threatInfo: {
-              threatTypes: ['MALWARE', 'SOCIAL_ENGINEERING', 'UNWANTED_SOFTWARE', 'POTENTIALLY_HARMFUL_APPLICATION'],
-              platformTypes: ['ANY_PLATFORM'],
-              threatEntryTypes: ['URL'],
-              threatEntries: [{ url: urlToCheck }],
-            },
-          }),
-          signal: AbortSignal.timeout(5000),
-        }
-      );
-      if (resp.ok) {
-        const data = (await resp.json()) as { matches?: Array<{ threatType?: string }> };
-        googleSafeBrowsing.checked = true;
-        if (Array.isArray(data.matches) && data.matches.length > 0) {
-          googleSafeBrowsing.flagged = true;
-          googleSafeBrowsing.threats = data.matches
-            .map((m) => m.threatType || 'THREAT')
-            .filter(Boolean);
-          googleSafeBrowsing.note = copy.notices.gsbFlagged;
-        } else {
-          googleSafeBrowsing.note = copy.notices.gsbClean;
-        }
-      } else {
-        googleSafeBrowsing.note = formatTemplate(copy.notices.gsbHttpError, { status: resp.status });
-      }
-    } catch {
-      googleSafeBrowsing.note = copy.notices.gsbFailed;
-    }
+  if (threatIntel.openPhish.flagged) {
+    extraScore += 42;
+    extraFactors.push({
+      factor: 'OpenPhish Phishing Feed Match',
+      weight: 42,
+      detail: threatIntel.openPhish.note,
+    });
   }
+  aiSignals.push(`OpenPhish [${threatIntel.openPhish.status}]: ${threatIntel.openPhish.note}`);
 
-  const virusTotal = {
-    configured: Boolean(vtKey),
-    checked: false,
-    maliciousCount: undefined as number | undefined,
-    suspiciousCount: undefined as number | undefined,
-    note: vtKey ? copy.notices.vtChecked : copy.notices.vtNotConfigured,
-  };
-
-  if (vtKey) {
-    try {
-      const urlId = Buffer.from(urlToCheck).toString('base64url');
-      const resp = await fetch(`https://www.virustotal.com/api/v3/urls/${urlId}`, {
-        headers: { 'x-apikey': vtKey },
-        signal: AbortSignal.timeout(5000),
-      });
-      if (resp.ok) {
-        const data = (await resp.json()) as {
-          data?: { attributes?: { last_analysis_stats?: { malicious?: number; suspicious?: number } } };
-        };
-        const stats = data.data?.attributes?.last_analysis_stats;
-        virusTotal.checked = true;
-        virusTotal.maliciousCount = stats?.malicious ?? 0;
-        virusTotal.suspiciousCount = stats?.suspicious ?? 0;
-        virusTotal.note = formatTemplate(copy.notices.vtReport, {
-          malicious: virusTotal.maliciousCount,
-          suspicious: virusTotal.suspiciousCount,
-        });
-      } else {
-        virusTotal.note = formatTemplate(copy.notices.vtHttpError, { status: resp.status });
-      }
-    } catch {
-      virusTotal.note = copy.notices.vtFailed;
-    }
+  if (threatIntel.urlhaus.flagged) {
+    extraScore += 40;
+    extraFactors.push({
+      factor: 'URLhaus Malware Database Match',
+      weight: 40,
+      detail: threatIntel.urlhaus.note,
+    });
   }
+  aiSignals.push(`URLhaus [${threatIntel.urlhaus.status}]: ${threatIntel.urlhaus.note}`);
 
-  return { googleSafeBrowsing, virusTotal };
+  if (threatIntel.abuseIpDb.flagged) {
+    extraScore += 35;
+    extraFactors.push({
+      factor: 'AbuseIPDB IP Reputation Match',
+      weight: 35,
+      detail: threatIntel.abuseIpDb.note,
+    });
+  }
+  aiSignals.push(`AbuseIPDB [${threatIntel.abuseIpDb.status}]: ${threatIntel.abuseIpDb.note}`);
+
+  if (threatIntel.alienVaultOtx.flagged) {
+    extraScore += 28;
+    extraFactors.push({
+      factor: 'AlienVault OTX Threat Pulse Match',
+      weight: 28,
+      detail: threatIntel.alienVaultOtx.note,
+    });
+  }
+  aiSignals.push(`AlienVault OTX [${threatIntel.alienVaultOtx.status}]: ${threatIntel.alienVaultOtx.note}`);
+
+  if (threatIntel.virusTotal.flagged || (threatIntel.virusTotal.maliciousCount ?? 0) > 0) {
+    extraScore += 35;
+    extraFactors.push({
+      factor: 'VirusTotal Malicious Detections',
+      weight: 35,
+      detail: threatIntel.virusTotal.note,
+    });
+  }
+  aiSignals.push(`VirusTotal [${threatIntel.virusTotal.status}]: ${threatIntel.virusTotal.note}`);
+
+  return { extraScore, extraFactors, aiSignals };
 }
 
 function combineHybridScore(params: {
@@ -207,11 +185,9 @@ async function startServer() {
   app.get('/api/health', (_req, res) => {
     res.json({
       ok: true,
-      aiConfigured: isGeminiConfigured(),
-      threatIntel: {
-        googleSafeBrowsing: Boolean(process.env.GOOGLE_SAFE_BROWSING_API_KEY),
-        virusTotal: Boolean(process.env.VIRUSTOTAL_API_KEY),
-      },
+      aiConfigured: isAiConfigured(),
+      configuredProviders: getConfiguredAiProviders(),
+      threatIntel: getThreatIntelHealth(),
       supportedLanguages: Object.keys(LANGUAGE_NAMES),
     });
   });
@@ -228,7 +204,7 @@ async function startServer() {
     }
 
     const heuristics = runMessageHeuristics(content);
-    const aiResult = await analyzeWithGemini({
+    const aiResult = await analyzeWithAiProviders({
       investigationType: 'message',
       untrustedContent: content,
       heuristicSignals: heuristics.matchedSignals,
@@ -273,6 +249,9 @@ async function startServer() {
           : copy.fallbacks.messageActions,
       limitations: aiResult.data?.limitations || copy.fallbacks.messageLimitations,
       aiAnalysisAvailable: Boolean(aiResult.data),
+      aiProvider: aiResult.data?.unifiedAi.provider,
+      aiModel: aiResult.data?.unifiedAi.model,
+      unifiedAi: aiResult.data?.unifiedAi,
       aiNotice: aiResult.error,
     };
 
@@ -291,34 +270,23 @@ async function startServer() {
     }
 
     const structural = inspectUrlStructure(rawUrl);
-    const threatIntel = await checkOptionalThreatIntel(structural.details.normalizedUrl, reportLanguage);
+    const threatIntel = await runThreatIntelligenceChecks({
+      url: structural.details.normalizedUrl,
+      hostname: structural.details.hostname,
+      isIpAddress: structural.details.isIpAddress,
+      lang: reportLanguage,
+    });
 
-    let extraIntelScore = 0;
-    const extraFactors = [...structural.factors];
-    if (threatIntel.googleSafeBrowsing.flagged) {
-      extraIntelScore += 40;
-      extraFactors.push({
-        factor: 'Google Safe Browsing Match',
-        weight: 40,
-        detail: `Flagged for: ${threatIntel.googleSafeBrowsing.threats.join(', ')}`,
-      });
-    }
-    if ((threatIntel.virusTotal.maliciousCount ?? 0) > 0) {
-      extraIntelScore += 35;
-      extraFactors.push({
-        factor: 'VirusTotal Malicious Detections',
-        weight: 35,
-        detail: threatIntel.virusTotal.note,
-      });
-    }
-
-    const heuristicScore = Math.min(95, structural.heuristicScore + extraIntelScore);
+    const evaluatedIntel = evaluateThreatIntelBundle(threatIntel);
+    const extraFactors = [...structural.factors, ...evaluatedIntel.extraFactors];
+    const heuristicScore = Math.min(95, structural.heuristicScore + evaluatedIntel.extraScore);
     const signalSummary = extraFactors.map((f) => `${f.factor}: ${f.detail}`);
 
-    const aiResult = await analyzeWithGemini({
+    const aiResult = await analyzeWithAiProviders({
       investigationType: 'url',
       untrustedContent: `Submitted URL: ${rawUrl}\nNormalized Host: ${structural.details.hostname}\nHTTPS: ${structural.details.isHttps}\nTLD: .${structural.details.tld}\nShortener: ${structural.details.isShortener}\nIP Address Host: ${structural.details.isIpAddress}\nLookalike Target: ${structural.details.lookalikeTarget ?? 'None'}`,
       heuristicSignals: signalSummary,
+      threatIntelSignals: evaluatedIntel.aiSignals,
       reportLanguage,
       autoDetectInputLanguage,
     });
@@ -362,6 +330,9 @@ async function startServer() {
           : copy.fallbacks.urlActions,
       limitations: aiResult.data?.limitations || copy.fallbacks.urlLimitations,
       aiAnalysisAvailable: Boolean(aiResult.data),
+      aiProvider: aiResult.data?.unifiedAi.provider,
+      aiModel: aiResult.data?.unifiedAi.model,
+      unifiedAi: aiResult.data?.unifiedAi,
       aiNotice: aiResult.error,
       urlDetails: {
         ...structural.details,
@@ -393,7 +364,7 @@ async function startServer() {
     const emailHeuristics = runEmailHeuristics({ senderEmail, subject, body, linksText });
     const structuredContent = `Sender Email: ${senderEmail}\nSubject: ${subject}\nBody:\n${body}\nLinks:\n${linksText}`;
 
-    const aiResult = await analyzeWithGemini({
+    const aiResult = await analyzeWithAiProviders({
       investigationType: 'email',
       untrustedContent: structuredContent.slice(0, 8000),
       heuristicSignals: emailHeuristics.factors.map((f) => f.factor),
@@ -440,6 +411,9 @@ async function startServer() {
           : copy.fallbacks.emailActions,
       limitations: aiResult.data?.limitations || copy.fallbacks.emailLimitations,
       aiAnalysisAvailable: Boolean(aiResult.data),
+      aiProvider: aiResult.data?.unifiedAi.provider,
+      aiModel: aiResult.data?.unifiedAi.model,
+      unifiedAi: aiResult.data?.unifiedAi,
       aiNotice: aiResult.error,
       emailDetails: emailHeuristics.details,
     };
@@ -462,7 +436,7 @@ async function startServer() {
     const heuristics = runPhoneHeuristics({ phoneNumber, contextText });
     const structuredContent = `Submitted Phone / Context: ${phoneNumber}\nAdditional Context: ${contextText}\nEntity Type: ${heuristics.details.entityKind}\nFormat Valid: ${heuristics.details.formatValid}`;
 
-    const aiResult = await analyzeWithGemini({
+    const aiResult = await analyzeWithAiProviders({
       investigationType: 'phone',
       untrustedContent: structuredContent,
       heuristicSignals: heuristics.factors.map((f) => f.factor),
@@ -509,6 +483,9 @@ async function startServer() {
           : copy.fallbacks.phoneActions,
       limitations: aiResult.data?.limitations || copy.fallbacks.phoneLimitations,
       aiAnalysisAvailable: Boolean(aiResult.data),
+      aiProvider: aiResult.data?.unifiedAi.provider,
+      aiModel: aiResult.data?.unifiedAi.model,
+      unifiedAi: aiResult.data?.unifiedAi,
       aiNotice: aiResult.error,
       phoneDetails: {
         ...heuristics.details,
@@ -539,9 +516,16 @@ async function startServer() {
     let combinedHeuristicScore = heuristics.heuristicScore;
     let attachedUrlDetails: InvestigationReport['urlDetails'];
 
+    let qrIntelSignals: string[] = [];
+
     if (heuristics.decodedUrl) {
       const urlStruct = inspectUrlStructure(heuristics.decodedUrl);
-      const threatIntel = await checkOptionalThreatIntel(urlStruct.details.normalizedUrl, reportLanguage);
+      const threatIntel = await runThreatIntelligenceChecks({
+        url: urlStruct.details.normalizedUrl,
+        hostname: urlStruct.details.hostname,
+        isIpAddress: urlStruct.details.isIpAddress,
+        lang: reportLanguage,
+      });
       attachedUrlDetails = {
         ...urlStruct.details,
         httpsNote:
@@ -550,22 +534,10 @@ async function startServer() {
             : copy.notices.httpsNote,
         threatIntel,
       };
-      if (threatIntel.googleSafeBrowsing.flagged) {
-        combinedHeuristicScore = Math.min(95, combinedHeuristicScore + 40);
-        extraFactors.push({
-          factor: 'Google Safe Browsing Match',
-          weight: 40,
-          detail: `QR URL flagged for: ${threatIntel.googleSafeBrowsing.threats.join(', ')}`,
-        });
-      }
-      if ((threatIntel.virusTotal.maliciousCount ?? 0) > 0) {
-        combinedHeuristicScore = Math.min(95, combinedHeuristicScore + 35);
-        extraFactors.push({
-          factor: 'VirusTotal Malicious Detections',
-          weight: 35,
-          detail: threatIntel.virusTotal.note,
-        });
-      }
+      const evaluatedIntel = evaluateThreatIntelBundle(threatIntel);
+      combinedHeuristicScore = Math.min(95, combinedHeuristicScore + evaluatedIntel.extraScore);
+      extraFactors.push(...evaluatedIntel.extraFactors);
+      qrIntelSignals = evaluatedIntel.aiSignals;
     }
 
     const structuredContent = [
@@ -586,10 +558,11 @@ async function startServer() {
       .filter(Boolean)
       .join('\n');
 
-    const aiResult = await analyzeWithGemini({
+    const aiResult = await analyzeWithAiProviders({
       investigationType: 'qr',
       untrustedContent: structuredContent.slice(0, 8000),
       heuristicSignals: extraFactors.map((f) => `${f.factor}: ${f.detail}`),
+      threatIntelSignals: qrIntelSignals,
       reportLanguage,
       autoDetectInputLanguage,
     });
@@ -648,6 +621,9 @@ async function startServer() {
           : copy.fallbacks.qrActions,
       limitations: aiResult.data?.limitations || copy.fallbacks.qrLimitations,
       aiAnalysisAvailable: Boolean(aiResult.data),
+      aiProvider: aiResult.data?.unifiedAi.provider,
+      aiModel: aiResult.data?.unifiedAi.model,
+      unifiedAi: aiResult.data?.unifiedAi,
       aiNotice: aiResult.error,
       qrDetails: {
         ...heuristics.details,
@@ -688,6 +664,8 @@ async function startServer() {
 
     res.json({
       reply: result.reply,
+      provider: result.provider,
+      model: result.model,
       language,
       timestamp: new Date().toISOString(),
     });

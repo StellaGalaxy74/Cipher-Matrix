@@ -156,7 +156,7 @@
     "systemStatusTitle": "அமைப்பு நிலை",
     "systemComponents": {
       "frontend": "முன்முனை செயலி",
-      "geminiApi": "Gemini AI இணைப்பு",
+      "aiConnection": "பல-வழங்குநர் AI இயந்திரம்",
       "database": "உள்ளூர் விசாரணை சேமிப்பகம்",
       "binaryAnimation": "பைனரி மழை இயந்திரம்",
       "investigationEngine": "கலப்பின ஆபத்து இயந்திரம்"
@@ -217,8 +217,19 @@
     "lookalike": "போலி பிராண்ட் சோதனை",
     "yesHttps": "ஆம் (HTTPS)",
     "noHttp": "இல்லை (HTTP)",
-    "googleSafeBrowsing": "Google Safe Browsing",
+    "openPhish": "OpenPhish ஊட்டம்",
+    "urlhaus": "URLhaus (abuse.ch)",
+    "abuseIpDb": "AbuseIPDB",
+    "alienVaultOtx": "AlienVault OTX",
     "virusTotal": "VirusTotal",
+    "intelSafetyNote": "குறிப்பு: கிடைக்காத, தவிர்க்கப்பட்ட அல்லது அமைக்கப்படாத சோதனை ஒரு URL அல்லது IP பாதுகாப்பானது என்பதை ஒருபோதும் நிரூபிக்காது.",
+    "intelStatusLabels": {
+      "flagged": "கொடியிடப்பட்டது",
+      "clean": "பொருத்தமில்லை",
+      "unavailable": "கிடைக்கவில்லை",
+      "not_configured": "அமைக்கப்படவில்லை",
+      "skipped": "தவிர்க்கப்பட்டது"
+    },
     "samplesLabel": "மாதிரி URL-கள்",
     "samplePhishing": "போலி பிராண்ட் ஃபிஷிங்",
     "sampleIp": "நேரடி IP உள்நுழைவு இணைப்பு",
@@ -325,8 +336,12 @@
     "recommendedActions": "பரிந்துரைக்கப்பட்ட பாதுகாப்பு நடவடிக்கைகள்",
     "limitationsTitle": "வரம்புகள் & தெளிவுரை",
     "heuristicNote": "ஹியூரிஸ்டிக் மதிப்பெண் பிரிவு (0–100)",
-    "aiActive": "Gemini AI பன்மொழி பகுப்பாய்வு செயலில் உள்ளது",
-    "aiFallback": "விதி அடிப்படையிலான முறை (முழு AI-க்கு GEMINI_API_KEY அமைக்கவும்)",
+    "aiActive": "பல-வழங்குநர் இலவச AI பன்மொழி பகுப்பாய்வு செயலில் உள்ளது",
+    "aiFallback": "விதி அடிப்படையிலான முறை (முழு AI-க்கு GROQ_API_KEY அல்லது இலவச AI வழங்குநரை அமைக்கவும்)",
+    "verifiedIntelLabel": "சரிபார்க்கப்பட்ட வெளிப்புற அச்சுறுத்தல் நுண்ணறிவு",
+    "heuristicFindingsLabel": "ஹியூரிஸ்டிக் கண்டறிதல்கள்",
+    "aiGeneratedLabel": "AI-உருவாக்கிய விளக்கம்",
+    "aiConfidenceDisclaimer": "AI மதிப்பீட்டு நம்பிக்கை நிலை மொழி-மாதிரியின் கணிப்பைக் காட்டுகிறது; இது சரிபார்க்கப்பட்ட வெளிப்புற அச்சுறுத்தல் பொருத்தம் அல்ல.",
     "noSuspiciousPhrases": "இந்தச் சமர்ப்பிப்பில் வெளிப்படையான ஏமாற்று சொற்றொடர்கள் எதுவும் கண்டறியப்படவில்லை."
   },
   "cyberGuard": {
@@ -380,8 +395,8 @@
     "emptyTitle": "செயலில் பாதுகாப்பு எச்சரிக்கைகள் இல்லை",
     "emptyDesc": "அதிக ஆபத்து கண்டறிதல்கள் மற்றும் முக்கிய அமைப்பு அறிவிப்புகள் தானாக இங்கே தோன்றும்.",
     "newBadge": "புதியது",
-    "healthOnlineMsg": "கலப்பின ஹியூரிஸ்டிக் மற்றும் Gemini AI பன்மொழி விசாரணை இயந்திரங்கள் ஆன்லைனில் உள்ளன.",
-    "healthFallbackMsg": "பின்தளம் விதி-அடிப்படையிலான ஹியூரிஸ்டிக் பயன்முறையில் இயங்குகிறது. முழு Gemini AI பகுப்பாய்வுக்கு சர்வரில் GEMINI_API_KEY அமைக்கவும்.",
+    "healthOnlineMsg": "கலப்பின ஹியூரிஸ்டிக் மற்றும் பல-வழங்குநர் இலவச AI பன்மொழி விசாரணை இயந்திரங்கள் ஆன்லைனில் உள்ளன.",
+    "healthFallbackMsg": "பின்தளம் விதி-அடிப்படையிலான ஹியூரிஸ்டிக் பயன்முறையில் இயங்குகிறது. முழு AI பகுப்பாய்வுக்கு சர்வரில் GROQ_API_KEY அமைக்கவும்.",
     "backendUnreachable": "பின்தளம் அணுக முடியவில்லை"
   },
   "help": {

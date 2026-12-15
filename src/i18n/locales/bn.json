@@ -156,7 +156,7 @@
     "systemStatusTitle": "সিস্টেমের অবস্থা",
     "systemComponents": {
       "frontend": "ফ্রন্টএন্ড অ্যাপ্লিকেশন",
-      "geminiApi": "Gemini AI সংযোগ",
+      "aiConnection": "মাল্টি-প্রোভাইডার AI ইঞ্জিন",
       "database": "স্থানীয় তদন্ত ভাণ্ডার",
       "binaryAnimation": "বাইনারি রেইন ইঞ্জিন",
       "investigationEngine": "হাইব্রিড রিস্ক ইঞ্জিন"
@@ -217,8 +217,19 @@
     "lookalike": "ব্র্যান্ড নকল যাচাই",
     "yesHttps": "হ্যাঁ (HTTPS)",
     "noHttp": "না (HTTP)",
-    "googleSafeBrowsing": "Google Safe Browsing",
+    "openPhish": "OpenPhish ফিড",
+    "urlhaus": "URLhaus (abuse.ch)",
+    "abuseIpDb": "AbuseIPDB",
+    "alienVaultOtx": "AlienVault OTX",
     "virusTotal": "VirusTotal",
+    "intelSafetyNote": "দ্রষ্টব্য: অনুপলব্ধ, এড়িয়ে যাওয়া বা কনফিগার না করা যাচাই কখনোই কোনো URL বা IP নিরাপদ তা প্রমাণ করে না।",
+    "intelStatusLabels": {
+      "flagged": "চিহ্নিত",
+      "clean": "মিল নেই",
+      "unavailable": "অনুপলব্ধ",
+      "not_configured": "কনফিগার করা হয়নি",
+      "skipped": "এড়িয়ে যাওয়া হয়েছে"
+    },
     "samplesLabel": "নমুনা URL",
     "samplePhishing": "নকল ব্র্যান্ড ফিশিং",
     "sampleIp": "IP ঠিকানা লগইন লিংক",
@@ -325,8 +336,12 @@
     "recommendedActions": "প্রস্তাবিত নিরাপত্তা পদক্ষেপ",
     "limitationsTitle": "পরিধি ও সীমাবদ্ধতা",
     "heuristicNote": "হিউরিস্টিক স্কোর বিভাজন (0–100)",
-    "aiActive": "Gemini AI বহুভাষিক বিশ্লেষণ সক্রিয়",
-    "aiFallback": "হিউরিস্টিক প্যাটার্ন মোড (পূর্ণ AI-এর জন্য GEMINI_API_KEY কনফিগার করুন)",
+    "aiActive": "মাল্টি-প্রোভাইডার ফ্রি AI বহুভাষিক বিশ্লেষণ সক্রিয়",
+    "aiFallback": "হিউরিস্টিক প্যাটার্ন মোড (পূর্ণ AI-এর জন্য GROQ_API_KEY বা ফ্রি AI প্রোভাইডার কনফিগার করুন)",
+    "verifiedIntelLabel": "যাচাইকৃত বাহ্যিক হুমকি গোয়েন্দা তথ্য",
+    "heuristicFindingsLabel": "হিউরিস্টিক ফলাফল",
+    "aiGeneratedLabel": "AI-উৎপাদিত ব্যাখ্যা",
+    "aiConfidenceDisclaimer": "AI মূল্যায়নের আত্মবিশ্বাস ভাষা-মডেলের অনুমান নির্দেশ করে, যাচাইকৃত বাহ্যিক হুমকি-গোয়েন্দা মিল নয়।",
     "noSuspiciousPhrases": "এই জমা দেওয়া তথ্যে প্রকাশ্য কোনো প্রতারণামূলক বাক্যাংশ পাওয়া যায়নি।"
   },
   "cyberGuard": {
@@ -380,8 +395,8 @@
     "emptyTitle": "কোনো সক্রিয় নিরাপত্তা সতর্কতা নেই",
     "emptyDesc": "উচ্চ-ঝুঁকির শনাক্তকরণ এবং গুরুত্বপূর্ণ সিস্টেম বিজ্ঞপ্তি স্বয়ংক্রিয়ভাবে এখানে প্রদর্শিত হবে।",
     "newBadge": "নতুন",
-    "healthOnlineMsg": "হাইব্রিড হিউরিস্টিক এবং Gemini AI বহুভাষিক তদন্ত ইঞ্জিন অনলাইন রয়েছে।",
-    "healthFallbackMsg": "ব্যাকএন্ড নিয়ম-ভিত্তিক হিউরিস্টিক মোডে অনলাইন রয়েছে। পূর্ণ Gemini AI বিশ্লেষণের জন্য সার্ভার পরিবেশে GEMINI_API_KEY কনফিগার করুন।",
+    "healthOnlineMsg": "হাইব্রিড হিউরিস্টিক এবং মাল্টি-প্রোভাইডার ফ্রি AI বহুভাষিক তদন্ত ইঞ্জিন অনলাইন রয়েছে।",
+    "healthFallbackMsg": "ব্যাকএন্ড নিয়ম-ভিত্তিক হিউরিস্টিক মোডে অনলাইন রয়েছে। পূর্ণ AI বিশ্লেষণের জন্য সার্ভার পরিবেশে GROQ_API_KEY কনফিগার করুন।",
     "backendUnreachable": "ব্যাকএন্ড সংযোগ পাওয়া যাচ্ছে না"
   },
   "help": {

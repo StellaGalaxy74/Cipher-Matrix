@@ -108,6 +108,7 @@ export function CyberGuardChatView({
             id: `a-${Date.now()}`,
             role: 'assistant',
             content: data.reply,
+            provider: data.provider,
             timestamp: data.timestamp || new Date().toISOString(),
             language: requestLang,
           },
@@ -208,7 +209,12 @@ export function CyberGuardChatView({
                       : 'bg-white dark:bg-[#0A1930] border border-slate-200 dark:border-[#164A70] text-slate-800 dark:text-white'
                 }`}
               >
-                {msg.content}
+                <div>{msg.content}</div>
+                {msg.role === 'assistant' && !msg.isError && msg.provider && (
+                  <div className="mt-2 pt-1.5 border-t border-slate-200/70 dark:border-[#164A70]/60 text-[10px] font-mono uppercase tracking-wider text-slate-500 dark:text-[#9CB8D0]">
+                    {msg.provider}
+                  </div>
+                )}
               </div>
             </div>
           ))}

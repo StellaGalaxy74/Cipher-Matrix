@@ -156,7 +156,7 @@
     "systemStatusTitle": "ಸಿಸ್ಟಮ್ ಸ್ಥಿತಿ",
     "systemComponents": {
       "frontend": "ಫ್ರಂಟ್‌ಎಂಡ್ ಅಪ್ಲಿಕೇಶನ್",
-      "geminiApi": "Gemini AI ಸಂಪರ್ಕ",
+      "aiConnection": "ಬಹು-ಪೂರೈಕೆದಾರ AI ಎಂಜಿನ್",
       "database": "ಸ್ಥಳೀಯ ತನಿಖಾ ಸಂಗ್ರಹ",
       "binaryAnimation": "ಬೈನರಿ ರೇನ್ ಎಂಜಿನ್",
       "investigationEngine": "ಹೈಬ್ರಿಡ್ ರಿಸ್ಕ್ ಎಂಜಿನ್"
@@ -217,8 +217,19 @@
     "lookalike": "ನಕಲಿ ಬ್ರಾಂಡ್ ಪರಿಶೀಲನೆ",
     "yesHttps": "ಹೌದು (HTTPS)",
     "noHttp": "ಇಲ್ಲ (HTTP)",
-    "googleSafeBrowsing": "Google Safe Browsing",
+    "openPhish": "OpenPhish ಫೀಡ್",
+    "urlhaus": "URLhaus (abuse.ch)",
+    "abuseIpDb": "AbuseIPDB",
+    "alienVaultOtx": "AlienVault OTX",
     "virusTotal": "VirusTotal",
+    "intelSafetyNote": "ಸೂಚನೆ: ಪರಿಶೀಲನೆ ಲಭ್ಯವಿಲ್ಲದಿರುವುದು, ಬಿಟ್ಟಿರುವುದು ಅಥವಾ ಕಾನ್ಫಿಗರ್ ಆಗದಿರುವುದು URL ಅಥವಾ IP ಸುರಕ್ಷಿತವಾಗಿದೆ ಎಂದು ಎಂದಿಗೂ ಅರ್ಥೈಸುವುದಿಲ್ಲ.",
+    "intelStatusLabels": {
+      "flagged": "ಅಪಾಯ ಪತ್ತೆ",
+      "clean": "ಹೊಂದಾಣಿಕೆ ಇಲ್ಲ",
+      "unavailable": "ಲಭ್ಯವಿಲ್ಲ",
+      "not_configured": "ಕಾನ್ಫಿಗರ್ ಆಗಿಲ್ಲ",
+      "skipped": "ಬಿಡಲಾಗಿದೆ"
+    },
     "samplesLabel": "ಮಾದರಿ URL ಗಳು",
     "samplePhishing": "ನಕಲಿ ಬ್ರಾಂಡ್ ಫಿಶಿಂಗ್",
     "sampleIp": "IP ವಿಳಾಸದ ಲಾಗಿನ್ ಲಿಂಕ್",
@@ -325,8 +336,12 @@
     "recommendedActions": "ಸುರಕ್ಷತಾ ಕ್ರಮಗಳು",
     "limitationsTitle": "ಮಿತಿಗಳು ಮತ್ತು ಸ್ಪಷ್ಟೀಕರಣ",
     "heuristicNote": "ಅಪಾಯದ ಅಂಕದ ವಿಭಜನೆ (0–100)",
-    "aiActive": "Gemini AI ಬಹುಭಾಷಾ ವಿಶ್ಲೇಷಣೆ ಸಕ್ರಿಯವಾಗಿದೆ",
-    "aiFallback": "ನಿಯಮ-ಆಧಾರಿತ ವಿಶ್ಲೇಷಣೆ (ಪೂರ್ಣ AI ಗಾಗಿ GEMINI_API_KEY ಅಗತ್ಯವಿದೆ)",
+    "aiActive": "ಬಹು-ಪೂರೈಕೆದಾರ ಉಚಿತ AI ಬಹುಭಾಷಾ ವಿಶ್ಲೇಷಣೆ ಸಕ್ರಿಯವಾಗಿದೆ",
+    "aiFallback": "ನಿಯಮ-ಆಧಾರಿತ ವಿಶ್ಲೇಷಣೆ (ಪೂರ್ಣ AI ಗಾಗಿ GROQ_API_KEY ಅಥವಾ ಉಚಿತ AI ಪೂರೈಕೆದಾರರನ್ನು ಕಾನ್ಫಿಗರ್ ಮಾಡಿ)",
+    "verifiedIntelLabel": "ಪರಿಶೀಲಿಸಿದ ಬಾಹ್ಯ ಬೆದರಿಕೆ ಗುಪ್ತಚರ ಮಾಹಿತಿ",
+    "heuristicFindingsLabel": "ನಿಯಮ-ಆಧಾರಿತ ಪತ್ತೆಹಚ್ಚುವಿಕೆ",
+    "aiGeneratedLabel": "AI-ರಚಿತ ವಿವರಣೆ",
+    "aiConfidenceDisclaimer": "AI ವಿಶ್ವಾಸಾರ್ಹತೆಯು ಭಾಷಾ ಮಾದರಿಯ ಅಂದಾಜನ್ನು ಪ್ರತಿಬಿಂಬಿಸುತ್ತದೆ, ಪರಿಶೀಲಿಸಿದ ಬಾಹ್ಯ ಬೆದರಿಕೆ ಡೇಟಾಬೇಸ್ ಹೊಂದಾಣಿಕೆಯನ್ನಲ್ಲ.",
     "noSuspiciousPhrases": "ಈ ವಿಷಯದಲ್ಲಿ ಸ್ಪಷ್ಟವಾದ ಮೋಸದ ಪದಗಳು ಪತ್ತೆಯಾಗಿಲ್ಲ."
   },
   "cyberGuard": {
@@ -380,8 +395,8 @@
     "emptyTitle": "ಯಾವುದೇ ಸಕ್ರಿಯ ಸುರಕ್ಷತಾ ಎಚ್ಚರಿಕೆಗಳಿಲ್ಲ",
     "emptyDesc": "ಹೆಚ್ಚಿನ ಅಪಾಯದ ಪ್ರಕರಣಗಳು ಮತ್ತು ಮುಖ್ಯ ಸಿಸ್ಟಮ್ ಸೂಚನೆಗಳು ಇಲ್ಲಿ ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಕಾಣಿಸುತ್ತವೆ.",
     "newBadge": "ಹೊಸ",
-    "healthOnlineMsg": "ಹೈಬ್ರಿಡ್ ನಿಯಮ-ಆಧಾರಿತ ಮತ್ತು Gemini AI ಬಹುಭಾಷಾ ತನಿಖಾ ಎಂಜಿನ್‌ಗಳು ಆನ್‌ಲೈನ್‌ನಲ್ಲಿವೆ.",
-    "healthFallbackMsg": "ಬ್ಯಾಕ್‌ಎಂಡ್ ನಿಯಮ-ಆಧಾರಿತ ಮೋಡ್‌ನಲ್ಲಿ ಆನ್‌ಲೈನ್‌ನಲ್ಲಿದೆ. ಪೂರ್ಣ Gemini AI ವಿಶ್ಲೇಷಣೆಗಾಗಿ ಸರ್ವರ್ ಪರಿಸರದಲ್ಲಿ GEMINI_API_KEY ಕಾನ್ಫಿಗರ್ ಮಾಡಿ.",
+    "healthOnlineMsg": "ಹೈಬ್ರಿಡ್ ನಿಯಮ-ಆಧಾರಿತ ಮತ್ತು ಬಹು-ಪೂರೈಕೆದಾರ ಉಚಿತ AI ಬಹುಭಾಷಾ ತನಿಖಾ ಎಂಜಿನ್‌ಗಳು ಆನ್‌ಲೈನ್‌ನಲ್ಲಿವೆ.",
+    "healthFallbackMsg": "ಬ್ಯಾಕ್‌ಎಂಡ್ ನಿಯಮ-ಆಧಾರಿತ ಮೋಡ್‌ನಲ್ಲಿ ಆನ್‌ಲೈನ್‌ನಲ್ಲಿದೆ. ಪೂರ್ಣ AI ವಿಶ್ಲೇಷಣೆಗಾಗಿ ಸರ್ವರ್ ಪರಿಸರದಲ್ಲಿ GROQ_API_KEY ಕಾನ್ಫಿಗರ್ ಮಾಡಿ.",
     "backendUnreachable": "ಬ್ಯಾಕ್‌ಎಂಡ್ ಸಂಪರ್ಕ ಸಿಗುತ್ತಿಲ್ಲ"
   },
   "help": {

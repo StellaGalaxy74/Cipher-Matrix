@@ -89,7 +89,7 @@ export function HelpSupportView({
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
           <div className="rounded-lg border border-slate-200 dark:border-[#164A70] p-3 flex items-center justify-between">
             <span className="text-slate-600 dark:text-[#9CB8D0]">
-              {t('dashboard.systemComponents.geminiApi')}
+              {t('dashboard.systemComponents.aiConnection')}
             </span>
             <span className="font-mono font-semibold text-sky-700 dark:text-[#00E5FF]">
               {systemHealth.aiConfigured
@@ -102,7 +102,11 @@ export function HelpSupportView({
               {t('urlInvestigator.threatIntelTitle')}
             </span>
             <span className="font-mono font-semibold text-slate-700 dark:text-[#8BE8FF]">
-              {systemHealth.googleSafeBrowsing || systemHealth.virusTotal
+              {systemHealth.openPhish ||
+              systemHealth.urlhaus ||
+              systemHealth.abuseIpDb ||
+              systemHealth.alienVaultOtx ||
+              systemHealth.virusTotal
                 ? t('dashboard.statusLabels.connected')
                 : t('dashboard.statusLabels.notConfigured')}
             </span>

@@ -2,7 +2,5 @@
   "name": "CIPHER MATRIX",
   "description": "Think Before You Click. Investigate Before You Trust. AI-powered multilingual cybersecurity investigation platform to detect, investigate, understand, and report online scams, phishing, malicious URLs, and digital fraud.",
   "requestFramePermissions": ["camera"],
-  "majorCapabilities": [
-    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
-  ]
+  "majorCapabilities": []
 }

@@ -156,7 +156,7 @@
     "systemStatusTitle": "System Status",
     "systemComponents": {
       "frontend": "Frontend Application",
-      "geminiApi": "Gemini AI Connection",
+      "aiConnection": "Multi-Provider AI Engine",
       "database": "Local Investigation Store",
       "binaryAnimation": "Binary Rain Engine",
       "investigationEngine": "Hybrid Risk Engine"
@@ -217,8 +217,19 @@
     "lookalike": "Brand Lookalike Check",
     "yesHttps": "Yes (HTTPS)",
     "noHttp": "No (HTTP)",
-    "googleSafeBrowsing": "Google Safe Browsing",
+    "openPhish": "OpenPhish Feed",
+    "urlhaus": "URLhaus (abuse.ch)",
+    "abuseIpDb": "AbuseIPDB",
+    "alienVaultOtx": "AlienVault OTX",
     "virusTotal": "VirusTotal",
+    "intelSafetyNote": "Note: An unavailable, skipped, or unconfigured lookup never proves a URL or IP is safe.",
+    "intelStatusLabels": {
+      "flagged": "Flagged",
+      "clean": "No Match",
+      "unavailable": "Unavailable",
+      "not_configured": "Not Configured",
+      "skipped": "Skipped"
+    },
     "samplesLabel": "Sample URLs",
     "samplePhishing": "Brand Lookalike Phish",
     "sampleIp": "Raw IP Login Link",
@@ -325,8 +336,12 @@
     "recommendedActions": "Recommended Safety Actions",
     "limitationsTitle": "Scope & Limitations",
     "heuristicNote": "Heuristic Score Breakdown (0–100)",
-    "aiActive": "Gemini AI Multilingual Analysis Active",
-    "aiFallback": "Heuristic Pattern Mode (Configure GEMINI_API_KEY for full AI)",
+    "aiActive": "Multi-Provider Free AI Analysis Active",
+    "aiFallback": "Heuristic Pattern Mode (Configure GROQ_API_KEY or free AI provider for full AI)",
+    "verifiedIntelLabel": "Verified External Threat Intelligence",
+    "heuristicFindingsLabel": "Heuristic Findings",
+    "aiGeneratedLabel": "AI-Generated Explanation",
+    "aiConfidenceDisclaimer": "AI assessment confidence reflects language-model judgment, not a verified external threat-intelligence match.",
     "noSuspiciousPhrases": "No overtly deceptive phrases extracted from this submission."
   },
   "cyberGuard": {
@@ -380,8 +395,8 @@
     "emptyTitle": "No active security alerts",
     "emptyDesc": "High-risk detections and important system notifications will appear here automatically.",
     "newBadge": "NEW",
-    "healthOnlineMsg": "Hybrid heuristic and Gemini AI multilingual investigation engines are online.",
-    "healthFallbackMsg": "Backend is online in rule-based heuristic mode. Configure GEMINI_API_KEY in server environment for full Gemini AI analysis.",
+    "healthOnlineMsg": "Hybrid heuristic and multi-provider free AI multilingual investigation engines are online.",
+    "healthFallbackMsg": "Backend is online in rule-based heuristic mode. Configure GROQ_API_KEY (or SambaNova/OpenRouter free tier) in server environment for full AI analysis.",
     "backendUnreachable": "Backend unreachable"
   },
   "help": {

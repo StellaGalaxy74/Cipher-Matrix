@@ -102,7 +102,11 @@ export default function App() {
     checked: false,
     backendOnline: false,
     aiConfigured: false,
-    googleSafeBrowsing: false,
+    configuredProviders: [],
+    openPhish: false,
+    urlhaus: false,
+    abuseIpDb: false,
+    alienVaultOtx: false,
     virusTotal: false,
   });
   const [notifications, setNotifications] = useState<AppNotification[]>([]);
@@ -133,7 +137,14 @@ export default function App() {
         const data = (await resp.json()) as {
           ok?: boolean;
           aiConfigured?: boolean;
-          threatIntel?: { googleSafeBrowsing?: boolean; virusTotal?: boolean };
+          configuredProviders?: SystemHealthStatus['configuredProviders'];
+          threatIntel?: {
+            openPhish?: boolean;
+            urlhaus?: boolean;
+            abuseIpDb?: boolean;
+            alienVaultOtx?: boolean;
+            virusTotal?: boolean;
+          };
         };
         if (!active) return;
         const aiConfigured = Boolean(data.aiConfigured);
@@ -141,7 +152,13 @@ export default function App() {
           checked: true,
           backendOnline: Boolean(data.ok),
           aiConfigured,
-          googleSafeBrowsing: Boolean(data.threatIntel?.googleSafeBrowsing),
+          configuredProviders: Array.isArray(data.configuredProviders)
+            ? data.configuredProviders
+            : [],
+          openPhish: Boolean(data.threatIntel?.openPhish),
+          urlhaus: Boolean(data.threatIntel?.urlhaus),
+          abuseIpDb: Boolean(data.threatIntel?.abuseIpDb),
+          alienVaultOtx: Boolean(data.threatIntel?.alienVaultOtx),
           virusTotal: Boolean(data.threatIntel?.virusTotal),
         });
         const healthTitle = aiConfigured ? t('report.aiActive') : t('report.aiFallback');
@@ -175,7 +192,11 @@ export default function App() {
           checked: true,
           backendOnline: false,
           aiConfigured: false,
-          googleSafeBrowsing: false,
+          configuredProviders: [],
+          openPhish: false,
+          urlhaus: false,
+          abuseIpDb: false,
+          alienVaultOtx: false,
           virusTotal: false,
           error: t('notifications.backendUnreachable'),
         });

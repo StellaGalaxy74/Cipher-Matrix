@@ -74,12 +74,149 @@ export function getRiskStyle(classification: RiskClassification) {
   }
 }
 
+function formatProviderLabel(provider?: string): string {
+  switch (provider?.toLowerCase()) {
+    case 'groq':
+      return 'Groq';
+    case 'sambanova':
+      return 'SambaNova';
+    case 'openrouter':
+      return 'OpenRouter';
+    case 'cloudflare':
+      return 'Cloudflare';
+    default:
+      return provider || '';
+  }
+}
+
+function getIntelBadgeClass(status?: string): string {
+  switch (status) {
+    case 'flagged':
+      return 'border-rose-500/45 bg-rose-500/15 text-rose-700 dark:text-rose-300';
+    case 'clean':
+      return 'border-[#00E5FF]/45 bg-[#00E5FF]/10 text-sky-700 dark:text-[#00E5FF]';
+    case 'unavailable':
+      return 'border-amber-500/45 bg-amber-500/10 text-amber-700 dark:text-amber-300';
+    default:
+      return 'border-slate-300 dark:border-[#164A70] bg-slate-100 dark:bg-[#071B35] text-slate-600 dark:text-[#9CB8D0]';
+  }
+}
+
+function ThreatIntelSection({
+  threatIntel,
+}: {
+  threatIntel?: NonNullable<InvestigationReport['urlDetails']>['threatIntel'];
+}) {
+  const { t } = useTranslation();
+  if (!threatIntel) return null;
+
+  const entries: Array<{
+    key: string;
+    label: string;
+    status: string;
+    note: string;
+  }> = [];
+
+  if (threatIntel.openPhish) {
+    entries.push({
+      key: 'openPhish',
+      label: t('urlInvestigator.openPhish'),
+      status: threatIntel.openPhish.status || (threatIntel.openPhish.flagged ? 'flagged' : threatIntel.openPhish.checked ? 'clean' : 'unavailable'),
+      note: threatIntel.openPhish.note,
+    });
+  }
+  if (threatIntel.urlhaus) {
+    entries.push({
+      key: 'urlhaus',
+      label: t('urlInvestigator.urlhaus'),
+      status: threatIntel.urlhaus.status || (threatIntel.urlhaus.flagged ? 'flagged' : threatIntel.urlhaus.checked ? 'clean' : 'unavailable'),
+      note: threatIntel.urlhaus.note,
+    });
+  }
+  if (threatIntel.abuseIpDb) {
+    entries.push({
+      key: 'abuseIpDb',
+      label: t('urlInvestigator.abuseIpDb'),
+      status: threatIntel.abuseIpDb.status || (threatIntel.abuseIpDb.flagged ? 'flagged' : threatIntel.abuseIpDb.checked ? 'clean' : threatIntel.abuseIpDb.configured ? 'skipped' : 'not_configured'),
+      note: threatIntel.abuseIpDb.note,
+    });
+  }
+  if (threatIntel.alienVaultOtx) {
+    entries.push({
+      key: 'alienVaultOtx',
+      label: t('urlInvestigator.alienVaultOtx'),
+      status: threatIntel.alienVaultOtx.status || (threatIntel.alienVaultOtx.flagged ? 'flagged' : threatIntel.alienVaultOtx.checked ? 'clean' : 'not_configured'),
+      note: threatIntel.alienVaultOtx.note,
+    });
+  }
+  if (threatIntel.virusTotal) {
+    entries.push({
+      key: 'virusTotal',
+      label: t('urlInvestigator.virusTotal'),
+      status: threatIntel.virusTotal.status || (threatIntel.virusTotal.flagged ? 'flagged' : threatIntel.virusTotal.checked ? 'clean' : 'not_configured'),
+      note: threatIntel.virusTotal.note,
+    });
+  }
+
+  if (entries.length === 0 && threatIntel.googleSafeBrowsing) {
+    entries.push({
+      key: 'legacyUrlCheck',
+      label: t('urlInvestigator.threatIntelTitle'),
+      status: threatIntel.googleSafeBrowsing.flagged
+        ? 'flagged'
+        : threatIntel.googleSafeBrowsing.checked
+          ? 'clean'
+          : 'not_configured',
+      note: threatIntel.googleSafeBrowsing.note,
+    });
+  }
+
+  if (entries.length === 0) return null;
+
+  return (
+    <div className="space-y-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="text-xs font-semibold text-sky-700 dark:text-[#00E5FF]">
+          {t('urlInvestigator.threatIntelTitle')}
+        </div>
+        <span className="text-[11px] font-medium px-2 py-0.5 rounded border border-[#00E5FF]/35 bg-[#00E5FF]/10 text-sky-700 dark:text-[#8BE8FF]">
+          {t('report.verifiedIntelLabel')}
+        </span>
+      </div>
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
+        {entries.map((entry) => (
+          <div
+            key={entry.key}
+            className="p-3 rounded-lg border border-slate-200 dark:border-[#164A70] bg-white/50 dark:bg-[#030914]/60 space-y-1.5"
+          >
+            <div className="flex items-center justify-between gap-2">
+              <span className="font-semibold text-slate-800 dark:text-white">{entry.label}</span>
+              <span
+                className={`text-[10px] font-mono uppercase px-1.5 py-0.5 rounded border ${getIntelBadgeClass(entry.status)}`}
+              >
+                {t(`urlInvestigator.intelStatusLabels.${entry.status}`, {
+                  defaultValue: entry.status,
+                })}
+              </span>
+            </div>
+            <p className="text-slate-600 dark:text-[#9CB8D0] leading-relaxed">{entry.note}</p>
+          </div>
+        ))}
+      </div>
+      <p className="text-[11px] text-slate-500 dark:text-[#9CB8D0]">
+        {t('urlInvestigator.intelSafetyNote')}
+      </p>
+    </div>
+  );
+}
+
 export function InvestigationReportCard({ report, onNotify }: InvestigationReportCardProps) {
   const { t, i18n } = useTranslation();
   const [copied, setCopied] = useState(false);
   const [copiedDecoded, setCopiedDecoded] = useState(false);
   const style = getRiskStyle(report.riskClassification);
   const RiskIcon = style.Icon;
+  const providerLabel = formatProviderLabel(report.aiProvider);
 
   const handleCopyDecoded = async (text: string) => {
     try {
@@ -116,9 +253,14 @@ export function InvestigationReportCard({ report, onNotify }: InvestigationRepor
             <span>{report.detectedLanguage}</span>
           </div>
           <h3 className="text-xl font-bold cyber-heading">{t('report.reportTitle')}</h3>
-          <p className="text-xs text-slate-600 dark:text-[#9CB8D0]">
-            {report.aiAnalysisAvailable ? t('report.aiActive') : t('report.aiFallback')}
-          </p>
+          <div className="flex flex-wrap items-center gap-2 text-xs text-slate-600 dark:text-[#9CB8D0]">
+            <span>{report.aiAnalysisAvailable ? t('report.aiActive') : t('report.aiFallback')}</span>
+            {report.aiAnalysisAvailable && providerLabel && (
+              <span className="font-mono text-[11px] px-2 py-0.5 rounded border border-[#00BFFF]/40 bg-[#00BFFF]/10 text-sky-700 dark:text-[#00E5FF]">
+                {providerLabel}
+              </span>
+            )}
+          </div>
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5 shrink-0">
@@ -210,12 +352,24 @@ export function InvestigationReportCard({ report, onNotify }: InvestigationRepor
 
       {/* Detailed Assessment */}
       <div className="space-y-2">
-        <h4 className="text-sm font-semibold text-sky-700 dark:text-[#00BFFF]">
-          {t('report.explanation')}
-        </h4>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h4 className="text-sm font-semibold text-sky-700 dark:text-[#00BFFF]">
+            {t('report.explanation')}
+          </h4>
+          <span className="text-[11px] font-medium px-2 py-0.5 rounded border border-[#00BFFF]/35 bg-[#00BFFF]/10 text-sky-700 dark:text-[#8BE8FF]">
+            {report.aiAnalysisAvailable
+              ? t('report.aiGeneratedLabel')
+              : t('report.heuristicFindingsLabel')}
+          </span>
+        </div>
         <p className="text-sm leading-relaxed text-slate-700 dark:text-white/90">
           {report.explanation}
         </p>
+        {report.aiAnalysisAvailable && (
+          <p className="text-[11px] text-slate-500 dark:text-[#9CB8D0]">
+            {t('report.aiConfidenceDisclaimer')}
+          </p>
+        )}
       </div>
 
       {/* URL Structural Details */}
@@ -279,24 +433,7 @@ export function InvestigationReportCard({ report, onNotify }: InvestigationRepor
             {report.urlDetails.httpsNote}
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
-            <div className="p-3 rounded-lg border border-slate-200 dark:border-[#164A70] bg-white/50 dark:bg-[#030914]/60">
-              <div className="font-semibold text-slate-800 dark:text-white">
-                {t('urlInvestigator.googleSafeBrowsing')}
-              </div>
-              <p className="mt-1 text-slate-600 dark:text-[#9CB8D0]">
-                {report.urlDetails.threatIntel.googleSafeBrowsing.note}
-              </p>
-            </div>
-            <div className="p-3 rounded-lg border border-slate-200 dark:border-[#164A70] bg-white/50 dark:bg-[#030914]/60">
-              <div className="font-semibold text-slate-800 dark:text-white">
-                {t('urlInvestigator.virusTotal')}
-              </div>
-              <p className="mt-1 text-slate-600 dark:text-[#9CB8D0]">
-                {report.urlDetails.threatIntel.virusTotal.note}
-              </p>
-            </div>
-          </div>
+          <ThreatIntelSection threatIntel={report.urlDetails.threatIntel} />
         </div>
       )}
 
@@ -538,6 +675,7 @@ export function InvestigationReportCard({ report, onNotify }: InvestigationRepor
               <p className="text-slate-500 dark:text-[#9CB8D0]">
                 {report.qrDetails.urlDetails.httpsNote}
               </p>
+              <ThreatIntelSection threatIntel={report.qrDetails.urlDetails.threatIntel} />
             </div>
           )}
 
@@ -605,9 +743,14 @@ export function InvestigationReportCard({ report, onNotify }: InvestigationRepor
       {/* Score Factors */}
       {report.scoreFactors.length > 0 && (
         <div className="space-y-2.5 pt-4 border-t border-slate-200 dark:border-[#164A70]/70">
-          <h4 className="text-sm font-semibold text-slate-900 dark:text-white">
-            {t('common.scoreFactors')}
-          </h4>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h4 className="text-sm font-semibold text-slate-900 dark:text-white">
+              {t('common.scoreFactors')}
+            </h4>
+            <span className="text-[11px] font-medium px-2 py-0.5 rounded border border-slate-300 dark:border-[#164A70] bg-slate-100 dark:bg-[#071B35] text-slate-600 dark:text-[#9CB8D0]">
+              {t('report.heuristicFindingsLabel')}
+            </span>
+          </div>
           <div className="divide-y divide-slate-200 dark:divide-[#164A70]/60 text-xs">
             {report.scoreFactors.map((f, idx) => (
               <div key={idx} className="py-2 flex items-start justify-between gap-4">

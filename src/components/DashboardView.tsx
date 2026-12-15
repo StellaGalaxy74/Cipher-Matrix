@@ -902,12 +902,12 @@ export function DashboardView({
                 statusText: t('dashboard.statusLabels.operational'),
               },
               {
-                label: t('dashboard.systemComponents.geminiApi'),
+                label: t('dashboard.systemComponents.aiConnection'),
                 ok: systemHealth.backendOnline && systemHealth.aiConfigured,
                 statusText: !systemHealth.backendOnline
                   ? t('dashboard.statusLabels.disconnected')
                   : systemHealth.aiConfigured
-                    ? t('dashboard.statusLabels.connected')
+                    ? `${t('dashboard.statusLabels.connected')} (${systemHealth.configuredProviders.map((p) => p.toUpperCase()).join('/')})`
                     : t('dashboard.statusLabels.notConfigured'),
               },
               {

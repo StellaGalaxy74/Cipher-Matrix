@@ -156,7 +156,7 @@
     "systemStatusTitle": "സിസ്റ്റം നില",
     "systemComponents": {
       "frontend": "ഫ്രണ്ട്‌എൻഡ് ആപ്ലിക്കേഷൻ",
-      "geminiApi": "Gemini AI കണക്ഷൻ",
+      "aiConnection": "മൾട്ടി-പ്രൊവൈഡർ AI എഞ്ചിൻ",
       "database": "ലോക്കൽ അന്വേഷണ ശേഖരം",
       "binaryAnimation": "ബൈനറി റെയിൻ എഞ്ചിൻ",
       "investigationEngine": "ഹൈബ്രിഡ് റിസ്ക് എഞ്ചിൻ"
@@ -217,8 +217,19 @@
     "lookalike": "വ്യാജ ബ്രാൻഡ് പരിശോധന",
     "yesHttps": "അതെ (HTTPS)",
     "noHttp": "ഇല്ല (HTTP)",
-    "googleSafeBrowsing": "Google Safe Browsing",
+    "openPhish": "OpenPhish ഫീഡ്",
+    "urlhaus": "URLhaus (abuse.ch)",
+    "abuseIpDb": "AbuseIPDB",
+    "alienVaultOtx": "AlienVault OTX",
     "virusTotal": "VirusTotal",
+    "intelSafetyNote": "ശ്രദ്ധിക്കുക: ലഭ്യമല്ലാത്തതോ ഒഴിവാക്കിയതോ ക്രമീകരിക്കാത്തതോ ആയ പരിശോധന ഒരു URL അല്ലെങ്കിൽ IP സുരക്ഷിതമാണെന്ന് ഒരിക്കലും തെളിയിക്കുന്നില്ല.",
+    "intelStatusLabels": {
+      "flagged": "മുന്നറിയിപ്പ്",
+      "clean": "പൊരുത്തമില്ല",
+      "unavailable": "ലഭ്യമല്ല",
+      "not_configured": "ക്രമീകരിച്ചിട്ടില്ല",
+      "skipped": "ഒഴിവാക്കി"
+    },
     "samplesLabel": "സാമ്പിൾ URL-കൾ",
     "samplePhishing": "വ്യാജ ബ്രാൻഡ് ഫിഷിംഗ്",
     "sampleIp": "IP വിലാസ ലോഗിൻ ലിങ്ക്",
@@ -325,8 +336,12 @@
     "recommendedActions": "ശുപാർശ ചെയ്യുന്ന സുരക്ഷാ നടപടികൾ",
     "limitationsTitle": "പരിധിയും പരിമിതികളും",
     "heuristicNote": "ഹ്യൂറിസ്റ്റിക് സ്കോർ വിഭജനം (0–100)",
-    "aiActive": "Gemini AI ബഹുഭാഷാ വിശകലനം സജീവമാണ്",
-    "aiFallback": "ഹ്യൂറിസ്റ്റിക് പാറ്റേൺ മോഡ് (പൂർണ്ണ AI-ക്ക് GEMINI_API_KEY ക്രമീകരിക്കുക)",
+    "aiActive": "മൾട്ടി-പ്രൊവൈഡർ സൗജന്യ AI ബഹുഭാഷാ വിശകലനം സജീവമാണ്",
+    "aiFallback": "ഹ്യൂറിസ്റ്റിക് പാറ്റേൺ മോഡ് (പൂർണ്ണ AI-ക്ക് GROQ_API_KEY അല്ലെങ്കിൽ സൗജന്യ AI പ്രൊവൈഡർ ക്രമീകരിക്കുക)",
+    "verifiedIntelLabel": "പരിശോധിച്ച ബാഹ്യ ഭീഷണി ഇന്റലിജൻസ്",
+    "heuristicFindingsLabel": "ഹ്യൂറിസ്റ്റിക് കണ്ടെത്തലുകൾ",
+    "aiGeneratedLabel": "AI-സൃഷ്ടിച്ച വിശദീകരണം",
+    "aiConfidenceDisclaimer": "AI വിലയിരുത്തൽ ആത്മവിശ്വാസം ഭാഷാ-മോഡലിന്റെ അനുമാനത്തെയാണ് പ്രതിഫലിപ്പിക്കുന്നത്, പരിശോധിച്ച ബാഹ്യ ഭീഷണി പൊരുത്തത്തെയല്ല.",
     "noSuspiciousPhrases": "ഈ സമർപ്പണത്തിൽ നിന്ന് പ്രകടമായ വഞ്ചനാ പദങ്ങളൊന്നും വേർതിരിച്ചെടുത്തിട്ടില്ല."
   },
   "cyberGuard": {
@@ -380,8 +395,8 @@
     "emptyTitle": "സജീവമായ സുരക്ഷാ മുന്നറിയിപ്പുകളൊന്നുമില്ല",
     "emptyDesc": "ഉയർന്ന അപകട കണ്ടെത്തലുകളും പ്രധാന സിസ്റ്റം അറിയിപ്പുകളും ഇവിടെ സ്വയം ദൃശ്യമാകും.",
     "newBadge": "പുതിയത്",
-    "healthOnlineMsg": "ഹൈബ്രിഡ് ഹ്യൂറിസ്റ്റിക്, Gemini AI ബഹുഭാഷാ അന്വേഷണ എഞ്ചിനുകൾ ഓൺലൈനിലാണ്.",
-    "healthFallbackMsg": "നിയമ-അധിഷ്ഠിത ഹ്യൂറിസ്റ്റിക് മോഡിൽ ബാക്കെൻഡ് ഓൺലൈനിലാണ്. പൂർണ്ണ Gemini AI വിശകലനത്തിന് സെർവർ പരിതസ്ഥിതിയിൽ GEMINI_API_KEY ക്രമീകരിക്കുക.",
+    "healthOnlineMsg": "ഹൈബ്രിഡ് ഹ്യൂറിസ്റ്റിക്, മൾട്ടി-പ്രൊവൈഡർ സൗജന്യ AI ബഹുഭാഷാ അന്വേഷണ എഞ്ചിനുകൾ ഓൺലൈനിലാണ്.",
+    "healthFallbackMsg": "നിയമ-അധിഷ്ഠിത ഹ്യൂറിസ്റ്റിക് മോഡിൽ ബാക്കെൻഡ് ഓൺലൈനിലാണ്. പൂർണ്ണ AI വിശകലനത്തിന് സെർവർ പരിതസ്ഥിതിയിൽ GROQ_API_KEY ക്രമീകരിക്കുക.",
     "backendUnreachable": "ബാക്കെൻഡ് ലഭ്യമല്ല"
   },
   "help": {

@@ -156,7 +156,7 @@
     "systemStatusTitle": "सिस्टम स्थिती",
     "systemComponents": {
       "frontend": "फ्रंटएंड ॲप्लिकेशन",
-      "geminiApi": "Gemini AI कनेक्शन",
+      "aiConnection": "मल्टी-प्रोव्हायडर AI इंजिन",
       "database": "स्थानिक तपास संग्रह",
       "binaryAnimation": "बायनरी रेन इंजिन",
       "investigationEngine": "हायब्रिड रिस्क इंजिन"
@@ -217,8 +217,19 @@
     "lookalike": "बनावट ब्रँड तपासणी",
     "yesHttps": "होय (HTTPS)",
     "noHttp": "नाही (HTTP)",
-    "googleSafeBrowsing": "Google Safe Browsing",
+    "openPhish": "OpenPhish फीड",
+    "urlhaus": "URLhaus (abuse.ch)",
+    "abuseIpDb": "AbuseIPDB",
+    "alienVaultOtx": "AlienVault OTX",
     "virusTotal": "VirusTotal",
+    "intelSafetyNote": "टीप: अनुपलब्ध, वगळलेली किंवा कॉन्फिगर न केलेली तपासणी URL किंवा IP सुरक्षित असल्याचे कधीही सिद्ध करत नाही.",
+    "intelStatusLabels": {
+      "flagged": "धोका आढळला",
+      "clean": "जुळणी नाही",
+      "unavailable": "अनुपलब्ध",
+      "not_configured": "कॉन्फिगर नाही",
+      "skipped": "वगळले"
+    },
     "samplesLabel": "नमुना URL",
     "samplePhishing": "बनावट ब्रँड फिशिंग",
     "sampleIp": "IP पत्ता लॉगिन दुवा",
@@ -325,8 +336,12 @@
     "recommendedActions": "शिफारस केलेल्या सुरक्षा कृती",
     "limitationsTitle": "व्याप्ती आणि मर्यादा",
     "heuristicNote": "ह्युरिस्टिक गुण विभागणी (0–100)",
-    "aiActive": "Gemini AI बहुभाषिक विश्लेषण सक्रिय",
-    "aiFallback": "ह्युरिस्टिक नमुना मोड (पूर्ण AI साठी GEMINI_API_KEY कॉन्फिगर करा)",
+    "aiActive": "मल्टी-प्रोव्हायडर मोफत AI बहुभाषिक विश्लेषण सक्रिय",
+    "aiFallback": "ह्युरिस्टिक नमुना मोड (पूर्ण AI साठी GROQ_API_KEY किंवा मोफत AI प्रदाता कॉन्फिगर करा)",
+    "verifiedIntelLabel": "सत्यापित बाह्य धोका गुप्तचर माहिती",
+    "heuristicFindingsLabel": "ह्युरिस्टिक निष्कर्ष",
+    "aiGeneratedLabel": "AI-निर्मित स्पष्टीकरण",
+    "aiConfidenceDisclaimer": "AI मूल्यांकन आत्मविश्वास भाषा-मॉडेलचा अंदाज दर्शवतो, सत्यापित बाह्य धोका-गुप्तचर जुळणी नव्हे.",
     "noSuspiciousPhrases": "या मजकुरात कोणतेही उघड फसवे वाक्प्रचार आढळले नाहीत."
   },
   "cyberGuard": {
@@ -380,8 +395,8 @@
     "emptyTitle": "कोणत्याही सक्रिय सुरक्षा सूचना नाहीत",
     "emptyDesc": "उच्च-धोका शोध आणि महत्त्वाच्या सिस्टम सूचना येथे आपोआप दिसतील.",
     "newBadge": "नवीन",
-    "healthOnlineMsg": "हायब्रिड ह्युरिस्टिक आणि Gemini AI बहुभाषिक तपास इंजिन ऑनलाइन आहेत.",
-    "healthFallbackMsg": "बॅकएंड नियम-आधारित ह्युरिस्टिक मोडमध्ये ऑनलाइन आहे. पूर्ण Gemini AI विश्लेषणासाठी सर्व्हर वातावरणात GEMINI_API_KEY कॉन्फिगर करा.",
+    "healthOnlineMsg": "हायब्रिड ह्युरिस्टिक आणि मल्टी-प्रोव्हायडर मोफत AI बहुभाषिक तपास इंजिन ऑनलाइन आहेत.",
+    "healthFallbackMsg": "बॅकएंड नियम-आधारित ह्युरिस्टिक मोडमध्ये ऑनलाइन आहे. पूर्ण AI विश्लेषणासाठी सर्व्हर वातावरणात GROQ_API_KEY कॉन्फिगर करा.",
     "backendUnreachable": "बॅकएंड उपलब्ध नाही"
   },
   "help": {

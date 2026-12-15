@@ -156,7 +156,7 @@
     "systemStatusTitle": "État du système",
     "systemComponents": {
       "frontend": "Application Frontend",
-      "geminiApi": "Connexion Gemini AI",
+      "aiConnection": "Moteur IA multi-fournisseurs",
       "database": "Stockage local des enquêtes",
       "binaryAnimation": "Moteur de pluie binaire",
       "investigationEngine": "Moteur de risque hybride"
@@ -217,8 +217,19 @@
     "lookalike": "Vérification de sosie de marque",
     "yesHttps": "Oui (HTTPS)",
     "noHttp": "Non (HTTP)",
-    "googleSafeBrowsing": "Google Safe Browsing",
+    "openPhish": "Flux OpenPhish",
+    "urlhaus": "URLhaus (abuse.ch)",
+    "abuseIpDb": "AbuseIPDB",
+    "alienVaultOtx": "AlienVault OTX",
     "virusTotal": "VirusTotal",
+    "intelSafetyNote": "Remarque : une vérification indisponible, ignorée ou non configurée ne prouve jamais qu'une URL ou une IP est sûre.",
+    "intelStatusLabels": {
+      "flagged": "Signalé",
+      "clean": "Aucune alerte",
+      "unavailable": "Indisponible",
+      "not_configured": "Non configuré",
+      "skipped": "Ignoré"
+    },
     "samplesLabel": "URL d'exemple",
     "samplePhishing": "Phishing sosie de marque",
     "sampleIp": "Lien de connexion IP brute",
@@ -325,8 +336,12 @@
     "recommendedActions": "Mesures de sécurité recommandées",
     "limitationsTitle": "Portée et limites",
     "heuristicNote": "Détail du score heuristique (0–100)",
-    "aiActive": "Analyse multilingue Gemini AI active",
-    "aiFallback": "Mode heuristique par règles (Configurez GEMINI_API_KEY pour l'IA complète)",
+    "aiActive": "Analyse multilingue IA gratuite multi-fournisseurs active",
+    "aiFallback": "Mode heuristique par règles (Configurez GROQ_API_KEY ou un fournisseur gratuit pour l'IA complète)",
+    "verifiedIntelLabel": "Renseignement externe vérifié sur les menaces",
+    "heuristicFindingsLabel": "Résultats heuristiques",
+    "aiGeneratedLabel": "Explication générée par IA",
+    "aiConfidenceDisclaimer": "Le niveau de confiance de l'IA reflète l'estimation du modèle de langage, et non une correspondance vérifiée de renseignement sur les menaces.",
     "noSuspiciousPhrases": "Aucune expression manifestement trompeuse extraite de cette soumission."
   },
   "cyberGuard": {
@@ -380,8 +395,8 @@
     "emptyTitle": "Aucune alerte de sécurité active",
     "emptyDesc": "Les détections à haut risque et notifications système importantes apparaîtront ici automatiquement.",
     "newBadge": "NOUVEAU",
-    "healthOnlineMsg": "Les moteurs hybrides heuristiques et multilingues Gemini AI sont en ligne.",
-    "healthFallbackMsg": "Le serveur fonctionne en mode heuristique par règles. Configurez GEMINI_API_KEY sur le serveur pour activer l'analyse Gemini AI complète.",
+    "healthOnlineMsg": "Les moteurs hybrides heuristiques et multilingues d'IA gratuite multi-fournisseurs sont en ligne.",
+    "healthFallbackMsg": "Le serveur fonctionne en mode heuristique par règles. Configurez GROQ_API_KEY (ou SambaNova/OpenRouter gratuit) sur le serveur pour activer l'analyse IA complète.",
     "backendUnreachable": "Serveur inaccessible"
   },
   "help": {

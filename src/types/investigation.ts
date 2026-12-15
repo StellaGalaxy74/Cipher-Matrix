@@ -28,6 +28,23 @@ export type RiskClassification =
   | 'HIGH RISK'
   | 'CRITICAL';
 
+export type UnifiedThreatLevel = 'Low' | 'Medium' | 'High' | 'Critical';
+
+export type AiProviderName = 'groq' | 'sambanova' | 'openrouter' | 'cloudflare';
+
+export interface UnifiedAiResponse {
+  status: 'success';
+  provider: AiProviderName;
+  model?: string;
+  threat_level: UnifiedThreatLevel;
+  confidence: number;
+  summary: string;
+  findings: string[];
+  evidence: string[];
+  recommendations: string[];
+  language: string;
+}
+
 export const SCAM_CATEGORIES = [
   'Phishing',
   'Smishing',
@@ -60,6 +77,80 @@ export interface ScoreFactor {
   detail: string;
 }
 
+export type ThreatIntelCheckStatus =
+  | 'flagged'
+  | 'clean'
+  | 'unavailable'
+  | 'not_configured'
+  | 'skipped';
+
+export interface UrlhausResult {
+  configured: boolean;
+  checked: boolean;
+  status: ThreatIntelCheckStatus;
+  flagged: boolean;
+  threat?: string;
+  urlStatus?: string;
+  reference?: string;
+  note: string;
+}
+
+export interface AbuseIpDbResult {
+  configured: boolean;
+  checked: boolean;
+  status: ThreatIntelCheckStatus;
+  applicable: boolean;
+  flagged: boolean;
+  abuseConfidenceScore?: number;
+  totalReports?: number;
+  isp?: string;
+  countryCode?: string;
+  note: string;
+}
+
+export interface AlienVaultOtxResult {
+  configured: boolean;
+  checked: boolean;
+  status: ThreatIntelCheckStatus;
+  flagged: boolean;
+  pulseCount?: number;
+  note: string;
+}
+
+export interface OpenPhishResult {
+  configured: boolean;
+  checked: boolean;
+  status: ThreatIntelCheckStatus;
+  flagged: boolean;
+  note: string;
+}
+
+export interface VirusTotalResult {
+  configured: boolean;
+  checked: boolean;
+  status: ThreatIntelCheckStatus;
+  flagged: boolean;
+  maliciousCount?: number;
+  suspiciousCount?: number;
+  note: string;
+}
+
+export interface ThreatIntelBundle {
+  urlhaus: UrlhausResult;
+  abuseIpDb: AbuseIpDbResult;
+  alienVaultOtx: AlienVaultOtxResult;
+  openPhish: OpenPhishResult;
+  virusTotal: VirusTotalResult;
+  // Optional legacy field for backwards compatibility with older saved localStorage reports
+  googleSafeBrowsing?: {
+    configured: boolean;
+    checked: boolean;
+    flagged: boolean;
+    threats: string[];
+    note: string;
+  };
+}
+
 export interface UrlInspectionDetails {
   submittedUrl: string;
   normalizedUrl: string;
@@ -76,22 +167,7 @@ export interface UrlInspectionDetails {
   lookalikeTarget: string | null;
   urlLength: number;
   httpsNote: string;
-  threatIntel: {
-    googleSafeBrowsing: {
-      configured: boolean;
-      checked: boolean;
-      flagged: boolean;
-      threats: string[];
-      note: string;
-    };
-    virusTotal: {
-      configured: boolean;
-      checked: boolean;
-      maliciousCount?: number;
-      suspiciousCount?: number;
-      note: string;
-    };
-  };
+  threatIntel: ThreatIntelBundle;
 }
 
 export interface EmailInspectionDetails {
@@ -152,6 +228,9 @@ export interface InvestigationReport {
   recommendedActions: string[];
   limitations: string;
   aiAnalysisAvailable: boolean;
+  aiProvider?: AiProviderName | string;
+  aiModel?: string;
+  unifiedAi?: UnifiedAiResponse;
   aiNotice?: string;
   isDemo?: boolean;
   urlDetails?: UrlInspectionDetails;
@@ -166,6 +245,7 @@ export interface ChatMessage {
   content: string;
   timestamp: string;
   language: LanguageCode;
+  provider?: AiProviderName | string;
   isError?: boolean;
 }
 
@@ -187,7 +267,11 @@ export interface SystemHealthStatus {
   checked: boolean;
   backendOnline: boolean;
   aiConfigured: boolean;
-  googleSafeBrowsing: boolean;
+  configuredProviders: AiProviderName[];
+  openPhish: boolean;
+  urlhaus: boolean;
+  abuseIpDb: boolean;
+  alienVaultOtx: boolean;
   virusTotal: boolean;
   error?: string;
 }
